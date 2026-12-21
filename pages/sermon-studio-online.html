@@ -3,6 +3,13 @@
 <title>Sermon Development Studio Online | Preacher Training Grounds</title>
 <link rel="stylesheet" href="/preacher-training-grounds/assets/dist/css/bootstrap(darkly).min.css">
 <style>
+html {
+  scroll-behavior: smooth;
+}
+
+#publicationReview {
+  scroll-margin-top: 25px;
+}
 body{min-height:100vh}.workarea{display:grid;grid-template-columns:minmax(230px,1fr) minmax(270px,1.4fr) minmax(300px,1.5fr);gap:1rem}
 .panel{border:1px solid #64707c;border-radius:.5rem;padding:1rem;background:#30363b;min-width:0}
 #outline{max-height:65vh;overflow:auto}.outline-row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #555;background:transparent;color:#fff;padding:.55rem;overflow-wrap:anywhere}
@@ -28,7 +35,11 @@ body{min-height:100vh}.workarea{display:grid;grid-template-columns:minmax(230px,
   id="prepareReview">
   Prepare for Publication Review
 </button>
-
+<a
+  href="#publicationReview"
+  class="btn btn-info">
+  Go to Publication Submission Form
+</a>
 <a
   href="https://docs.google.com/forms/d/e/1FAIpQLSdevXHWm32YdEeScePaVVxX3xFsHmMgUfON7MpP_CkyT7pCXg/viewform?usp=publish-editor"
   target="_blank"
@@ -311,17 +322,24 @@ publication on Preacher Training Grounds.
 
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    setStatus(
-      'Publication review package downloaded. ' +
-      'Use Submit for Website Review to upload it.'
-    );
+setStatus(
+  'Your publication review package has been downloaded successfully! ' +
+  'Scroll to the bottom of this page to find the Sermon Publication ' +
+  'Submission Form. Complete the form and upload your downloaded ZIP file ' +
+  'to submit your sermon for review.'
+);
 
-    alert(
-      'Your publication review package is ready!\n\n' +
-      'The ZIP file has been downloaded.\n\n' +
-      'Next, click Submit for Website Review and ' +
-      'upload the ZIP file through the Google Form.'
-    );
+alert(
+  'Your Publication Review Package Is Ready!\n\n' +
+  'Your completed sermon has been packaged and downloaded.\n\n' +
+  'NEXT STEP:\n' +
+  'Scroll to the bottom of this page to find the ' +
+  'Sermon Publication Submission Form.\n\n' +
+  'Complete the form, attach your downloaded ZIP file, ' +
+  'and click Submit.\n\n' +
+  'Your sermon will then be sent to Preacher Training Grounds ' +
+  'for publication review.'
+);
 
   } catch (error) {
 
