@@ -433,11 +433,67 @@ async function extractPDF(file) {
 
 }
 
+  // DUPLICATE DETECTION
+
+async function getFileHash(file) {
+
+  const buffer = await file.arrayBuffer();
+
+  const hashBuffer = await crypto.subtle.digest(
+    'SHA-256',
+    buffer
+  );
+
+  const hashArray = Array.from(
+    new Uint8Array(hashBuffer)
+  );
+
+  return hashArray
+    .map(byte => byte.toString(16).padStart(2, '0'))
+    .join('');
+
+}
+
+
+async function isDuplicate(file) {
+
+  const hash = await getFileHash(file);
+
+  const sermons = await getAllSermons();
+
+  for (const sermon of sermons) {
+
+    let existingHash = sermon.fileHash;
+
+    // Support sermons imported before duplicate detection.
+    if (!existingHash && sermon.originalFile) {
+
+      existingHash = await getFileHash(
+        sermon.originalFile
+      );
+
+    }
+
+    if (existingHash === hash) {
+
+      return true;
+
+    }
+
+  }
+
+  return false;
+
+}
 
 // CREATE SERMON RECORD
 
 async function processSermon(file) {
+if (await isDuplicate(file)) {
 
+  return 'duplicate';
+
+}
   const extension = file.name
     .split('.')
     .pop()
@@ -478,6 +534,8 @@ async function processSermon(file) {
 
     originalFile: file,
 
+    fileHash: await getFileHash(file),
+    
     dateAdded: new Date().toISOString()
 
   };
@@ -516,6 +574,7 @@ $('importButton').addEventListener('click', async () => {
 
   let imported = 0;
   let failed = 0;
+  let duplicates = 0;
 
   const errors = [];
 
@@ -536,8 +595,14 @@ $('importButton').addEventListener('click', async () => {
 
         const result = await processSermon(file);
 
-        if (result) {
+        if (result === 'duplicate') {
+
+          duplicates++;
+
+        } else if (result === true) {
+
           imported++;
+
         }
 
       } catch (error) {
@@ -570,7 +635,9 @@ $('importButton').addEventListener('click', async () => {
     }
 
     $('importStatus').textContent =
-      `Import complete: ${imported} imported, ${failed} failed.`;
+      `Import complete: ${imported} imported, ` +
+      `${duplicates} duplicates skipped, ` +
+      `${failed} failed.`;
 
     if (errors.length) {
 
