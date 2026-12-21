@@ -22,13 +22,20 @@ body{min-height:100vh}.workarea{display:grid;grid-template-columns:minmax(230px,
 <button class="btn btn-outline-light" id="reparse">Reparse</button>
 <button class="btn btn-success" id="exportHtml">Export HTML</button>
 <button class="btn btn-outline-light" id="exportJson">Export JSON</button>
+<button
+  type="button"
+  class="btn btn-warning"
+  id="prepareReview">
+  Prepare for Publication Review
+</button>
+
 <a
   href="https://docs.google.com/forms/d/e/1FAIpQLSdevXHWm32YdEeScePaVVxX3xFsHmMgUfON7MpP_CkyT7pCXg/viewform?usp=publish-editor"
   target="_blank"
   rel="noopener noreferrer"
   class="btn btn-success">
   Submit for Website Review
-</a>  
+</a>
 </div>
 <p class="smallnote" id="status" role="status">Ready. Import a DOCX file to begin. Requires an internet connection to load the document-reading library.</p>
 <div class="workarea">
