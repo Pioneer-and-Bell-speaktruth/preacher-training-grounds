@@ -116,5 +116,146 @@ function textContentCleanup(item,kind){const text=item.text;for(const k of Objec
 for(const [id,d] of [['up',-1],['down',1]])$(id).onclick=()=>{try{const s=selectedItem(),i=selected.ii;if(i===null||i+d<0||i+d>=s.items.length)throw Error('Cannot move this paragraph.');[s.items[i],s.items[i+d]]=[s.items[i+d],s.items[i]];selected.ii+=d;change();}catch(e){alert(e.message);}};
 $('exportHtml').onclick=()=>{if(!model)return alert('Import a sermon first.');if(!model.metadata.title.trim())return alert('A title is required.');download(safeStem()+'.html',htmlOutput(),'text/html;charset=utf-8');setStatus('HTML exported.');};
 $('exportJson').onclick=()=>{if(!model)return alert('Import a sermon first.');syncMetadata();download(safeStem()+'.json',JSON.stringify(model,null,2),'application/json');setStatus('JSON exported.');};
+// PUBLICATION REVIEW PACKAGE
+
+$('prepareReview').onclick = async () => {
+
+  if (!model) {
+    alert('Import and prepare a sermon first.');
+    return;
+  }
+
+  syncMetadata();
+
+  const title = model.metadata.title.trim();
+  const author = model.metadata.author.trim();
+
+  if (!title) {
+    alert('Please enter a sermon title before submitting.');
+    return;
+  }
+
+  if (!author) {
+    alert('Please enter the preacher or author name before submitting.');
+    return;
+  }
+
+  if (!window.JSZip) {
+    alert('The ZIP library is unavailable. Check your connection.');
+    return;
+  }
+
+  const button = $('prepareReview');
+  button.disabled = true;
+
+  try {
+
+    setStatus('Preparing publication review package...');
+
+    const zip = new JSZip();
+    const filename = safeStem();
+
+    // Completed sermon HTML
+    zip.file(
+      filename + '.html',
+      htmlOutput()
+    );
+
+    // Sermon metadata and editable outline
+    zip.file(
+      filename + '.json',
+      JSON.stringify(model, null, 2)
+    );
+
+    // Instructions for publication review
+    const instructions = `
+PREACHER TRAINING GROUNDS
+SERMON PUBLICATION REVIEW
+
+Sermon Title: ${title}
+Author: ${author}
+Scripture: ${model.metadata.scripture || 'Not provided'}
+Theme: ${model.metadata.theme || 'Not provided'}
+
+PACKAGE CONTENTS
+
+1. HTML file:
+   Completed sermon prepared for website publication.
+
+2. JSON file:
+   Sermon metadata and editable outline information.
+
+PUBLICATION STATUS:
+Awaiting Review
+
+IMPORTANT:
+This package has not been submitted automatically.
+
+NEXT STEPS:
+
+1. Open the Preacher Training Grounds submission form.
+2. Complete the required information.
+3. Upload this ZIP file.
+4. Submit the form.
+
+All submissions require review and approval before
+publication on Preacher Training Grounds.
+`;
+
+    zip.file(
+      'PUBLICATION_REVIEW_INSTRUCTIONS.txt',
+      instructions
+    );
+
+    // Generate ZIP
+    const blob = await zip.generateAsync({
+      type: 'blob',
+      compression: 'DEFLATE',
+      compressionOptions: {
+        level: 6
+      }
+    });
+
+    // Download ZIP
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename + '-Publication-Review.zip';
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    setStatus(
+      'Publication review package downloaded. ' +
+      'Use Submit for Website Review to upload it.'
+    );
+
+    alert(
+      'Your publication review package is ready!\n\n' +
+      'The ZIP file has been downloaded.\n\n' +
+      'Next, click Submit for Website Review and ' +
+      'upload the ZIP file through the Google Form.'
+    );
+
+  } catch (error) {
+
+    console.error(error);
+    setStatus('Unable to prepare publication package.');
+
+    alert(
+      'Publication package could not be created: ' +
+      error.message
+    );
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+};
 window.addEventListener('beforeunload',e=>{if(changed){e.preventDefault();e.returnValue='';}});
 </script></body></html>
