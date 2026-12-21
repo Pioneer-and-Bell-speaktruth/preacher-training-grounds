@@ -362,22 +362,6 @@ window.addEventListener('beforeunload',e=>{if(changed){e.preventDefault();e.retu
 </script>
 <script
   src="/preacher-training-grounds/pages/sermon-levels.js?v=2"
-  onload="console.log('Sermon levels loaded successfully')"
-  onerror="alert('ERROR: sermon-levels.js could not be loaded. Check its GitHub location.')">
-</script>
-<script>
-window.addEventListener('load', function() {
-  const levels = document.getElementById('guidedPlanning');
-
-  if (levels) {
-    alert('SUCCESS: The sermon level selector has loaded!');
-  } else {
-    alert(
-      'The level selector was not created. ' +
-      'The JavaScript file may have encountered an error.'
-    );
-  }
-});
 </script>
 </body>
 </html>
