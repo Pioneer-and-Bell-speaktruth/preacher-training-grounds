@@ -49,6 +49,88 @@ body{min-height:100vh}.workarea{display:grid;grid-template-columns:minmax(230px,
 <section class="panel"><h2 class="h5">Live HTML Preview</h2><iframe id="preview" title="Standardized sermon preview" sandbox=""></iframe></section>
 </div>
 <p class="smallnote mt-3">Browser edition v1: DOCX text and common Word list numbering are supported. Complex Word layouts, floating objects, and unusual custom numbering may require manual review. PDF/TXT import, full library management, and Word export are planned.</p>
+<!-- PUBLICATION REVIEW CENTER -->
+
+<section class="container-fluid mt-5" id="publicationReview">
+
+  <div class="card bg-secondary text-light border-light">
+
+    <div class="card-header bg-primary">
+
+      <h2 class="h4 mb-0">
+        Ready for Website Publication Review
+      </h2>
+
+    </div>
+
+    <div class="card-body">
+
+      <p>
+        Have you completed your sermon?
+        Submit your finished lesson to Preacher Training Grounds
+        for consideration for publication.
+      </p>
+
+      <div class="alert alert-info">
+
+        <strong>Before submitting:</strong>
+
+        <ol class="mb-0 mt-2">
+          <li>Complete your sermon outline.</li>
+          <li>Review the HTML preview.</li>
+          <li>Enter your name and sermon information.</li>
+          <li>Click Prepare for Publication Review.</li>
+          <li>Upload the downloaded ZIP using the form below.</li>
+        </ol>
+
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mb-4">
+
+        <button
+          type="button"
+          class="btn btn-warning"
+          onclick="document.getElementById('prepareReview').click()">
+
+          Prepare Publication Package
+
+        </button>
+
+        <a
+          class="btn btn-outline-light"
+          href="https://docs.google.com/forms/d/e/1FAIpQLSdevXHWm32YdEeScePaVVxX3xFsHmMgUfON7MpP_CkyT7pCXg/viewform?usp=publish-editor"
+          target="_blank"
+          rel="noopener noreferrer">
+
+          Open Submission Form in New Tab
+
+        </a>
+
+      </div>
+
+      <div class="ratio ratio-4x3">
+
+        <iframe
+          title="Preacher Training Grounds Sermon Submission Form"
+          src="https://docs.google.com/forms/d/e/1FAIpQLSdevXHWm32YdEeScePaVVxX3xFsHmMgUfON7MpP_CkyT7pCXg/viewform?embedded=true"
+          loading="lazy">
+
+          Loading submission form...
+
+        </iframe>
+
+      </div>
+
+      <p class="small mt-3 mb-0">
+        All submitted sermons are reviewed before publication.
+        Submission does not guarantee acceptance.
+      </p>
+
+    </div>
+
+  </div>
+
+</section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
