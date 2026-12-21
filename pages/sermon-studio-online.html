@@ -21,14 +21,6 @@ body{min-height:100vh}.workarea{display:grid;grid-template-columns:minmax(230px,
 </style></head><body class="bg-dark text-light">
 <nav class="navbar navbar-dark bg-primary mb-3"><div class="container-fluid"><a class="navbar-brand" href="/preacher-training-grounds/">Preacher Training Grounds</a><a class="btn btn-outline-light" href="/preacher-training-grounds/pages/sermon-development-studio.html">Studio Home</a></div></nav>
 <main class="container-fluid pb-5">
-<div class="alert alert-warning text-center" id="versionTest">
-  <h3>STUDIO UPDATE TEST</h3>
-  <p>
-    If you can see this message, the updated
-    sermon-studio-online.html file is loading correctly.
-  </p>
-  <strong>Version Test 3</strong>
-</div>
 <h1 class="h2">Sermon Development Studio <span class="badge bg-info text-dark fs-6">Browser Edition</span></h1>
 <p>Import a Word sermon, review its outline, make corrections, and export. Processing happens in your browser. Your sermon is not uploaded to our website.</p>
 <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
@@ -360,8 +352,8 @@ alert(
 };
 window.addEventListener('beforeunload',e=>{if(changed){e.preventDefault();e.returnValue='';}});
 </script>
-<script
-  src="/preacher-training-grounds/pages/sermon-levels.js?v=2"
-</script>
+  
+<script src="/preacher-training-grounds/pages/sermon-levels.js?v=3"></script>
+  
 </body>
 </html>
