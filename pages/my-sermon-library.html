@@ -198,6 +198,134 @@
 
   </section>
 
+  <!-- SERMON INFORMATION EDITOR -->
+
+<section
+  class="card bg-secondary text-light library-card"
+  id="informationEditor"
+  hidden>
+
+  <div class="card-body">
+
+    <h2 class="h4">Edit Sermon Information</h2>
+
+    <p>
+      Update the information used to organize and
+      search your sermon library.
+    </p>
+
+    <form id="sermonInfoForm">
+
+      <input type="hidden" id="editingSermonId">
+
+      <div class="mb-3">
+        <label for="editTitle" class="form-label">
+          Sermon Title
+        </label>
+
+        <input
+          id="editTitle"
+          class="form-control"
+          required>
+      </div>
+
+      <div class="mb-3">
+        <label for="editAuthor" class="form-label">
+          Preacher / Author
+        </label>
+
+        <input
+          id="editAuthor"
+          class="form-control">
+      </div>
+
+      <div class="mb-3">
+        <label for="editScripture" class="form-label">
+          Primary Scripture
+        </label>
+
+        <input
+          id="editScripture"
+          class="form-control"
+          placeholder="Example: Romans 13:1">
+      </div>
+
+      <div class="mb-3">
+        <label for="editTheme" class="form-label">
+          Sermon Theme
+        </label>
+
+        <textarea
+          id="editTheme"
+          class="form-control"
+          rows="3"></textarea>
+      </div>
+
+      <div class="mb-3">
+        <label for="editDate" class="form-label">
+          Date Preached
+        </label>
+
+        <input
+          id="editDate"
+          class="form-control"
+          placeholder="Example: December 20, 2026">
+      </div>
+
+      <div class="mb-3">
+        <label for="editCongregation" class="form-label">
+          Congregation / Location
+        </label>
+
+        <input
+          id="editCongregation"
+          class="form-control">
+      </div>
+
+      <div class="mb-3">
+        <label for="editSeries" class="form-label">
+          Sermon Series
+        </label>
+
+        <input
+          id="editSeries"
+          class="form-control">
+      </div>
+
+      <div class="mb-3">
+        <label for="editKeywords" class="form-label">
+          Keywords
+        </label>
+
+        <input
+          id="editKeywords"
+          class="form-control"
+          placeholder="Separate keywords with commas">
+      </div>
+
+      <div class="d-flex gap-2">
+
+        <button
+          type="submit"
+          class="btn btn-primary">
+          Save Sermon Information
+        </button>
+
+        <button
+          type="button"
+          id="cancelInformationEdit"
+          class="btn btn-outline-light">
+          Cancel
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</section>
+  
   <!-- SERMON VIEWER -->
 
   <section
@@ -676,17 +804,28 @@ async function displaySermons() {
   const filtered = sermons.filter(sermon => {
 
     const searchable = [
-      sermon.title,
-      sermon.filename,
-      sermon.text
-    ].join(' ').toLowerCase();
+  sermon.title,
+  sermon.filename,
+  sermon.text,
+  sermon.author,
+  sermon.scripture,
+  sermon.theme,
+  sermon.datePreached,
+  sermon.congregation,
+  sermon.series,
+  sermon.keywords
+].filter(Boolean).join(' ').toLowerCase();
+
 
     return searchable.includes(search);
 
   });
 
   filtered.sort((a, b) =>
-    b.dateAdded.localeCompare(a.dateAdded)
+    a.title.localeCompare(b.title, undefined, {
+      numeric: true,
+      sensitivity: 'base'
+    })
   );
 
   $('sermonCount').textContent =
@@ -773,6 +912,16 @@ async function displaySermons() {
 
     };
 
+    const editButton = document.createElement('button');
+
+editButton.className = 'btn btn-info btn-sm';
+
+editButton.textContent = 'Edit Information';
+
+editButton.onclick = () => {
+  editSermonInformation(sermon.id);
+};
+    
     const deleteButton = document.createElement('button');
 
     deleteButton.className = 'btn btn-danger btn-sm';
@@ -797,6 +946,7 @@ async function displaySermons() {
       title,
       info,
       readButton,
+      editButton,
       downloadButton,
       deleteButton
     );
@@ -807,7 +957,101 @@ async function displaySermons() {
 
 }
 
+// SERMON INFORMATION EDITING
 
+async function editSermonInformation(id) {
+
+  const sermons = await getAllSermons();
+
+  const sermon = sermons.find(item => item.id === id);
+
+  if (!sermon) {
+    alert('Sermon not found.');
+    return;
+  }
+
+  $('editingSermonId').value = sermon.id;
+
+  $('editTitle').value = sermon.title || '';
+  $('editAuthor').value = sermon.author || '';
+  $('editScripture').value = sermon.scripture || '';
+  $('editTheme').value = sermon.theme || '';
+  $('editDate').value = sermon.datePreached || '';
+  $('editCongregation').value = sermon.congregation || '';
+  $('editSeries').value = sermon.series || '';
+  $('editKeywords').value = sermon.keywords || '';
+
+  $('informationEditor').hidden = false;
+
+  $('informationEditor').scrollIntoView({
+    behavior: 'smooth'
+  });
+
+}
+
+
+$('sermonInfoForm').addEventListener(
+  'submit',
+  async function(event) {
+
+    event.preventDefault();
+
+    const id = $('editingSermonId').value;
+
+    const sermons = await getAllSermons();
+
+    const sermon = sermons.find(item => item.id === id);
+
+    if (!sermon) {
+      alert('Sermon not found.');
+      return;
+    }
+
+    const title = $('editTitle').value.trim();
+
+    if (!title) {
+      alert('A sermon title is required.');
+      return;
+    }
+
+    sermon.title = title;
+
+    sermon.author = $('editAuthor').value.trim();
+
+    sermon.scripture = $('editScripture').value.trim();
+
+    sermon.theme = $('editTheme').value.trim();
+
+    sermon.datePreached = $('editDate').value.trim();
+
+    sermon.congregation =
+      $('editCongregation').value.trim();
+
+    sermon.series = $('editSeries').value.trim();
+
+    sermon.keywords = $('editKeywords').value.trim();
+
+    await saveSermon(sermon);
+
+    $('informationEditor').hidden = true;
+
+    await displaySermons();
+
+    alert('Sermon information saved successfully.');
+
+  }
+);
+
+
+$('cancelInformationEdit').addEventListener(
+  'click',
+  function() {
+
+    $('informationEditor').hidden = true;
+
+  }
+);
+  
 // SEARCH
 
 $('searchInput').addEventListener(
