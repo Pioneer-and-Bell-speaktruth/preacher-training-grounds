@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sermon Development Studio Online | Preacher Training Grounds</title>
+<link rel="stylesheet" href="/preacher-training-grounds/assets/dist/css/bootstrap(darkly).min.css">
+<style>
+body{min-height:100vh}.workarea{display:grid;grid-template-columns:minmax(230px,1fr) minmax(270px,1.4fr) minmax(300px,1.5fr);gap:1rem}
+.panel{border:1px solid #64707c;border-radius:.5rem;padding:1rem;background:#30363b;min-width:0}
+#outline{max-height:65vh;overflow:auto}.outline-row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #555;background:transparent;color:#fff;padding:.55rem;overflow-wrap:anywhere}
+.outline-row:hover,.outline-row.selected{background:#3d647c}.outline-row.main{font-weight:700;color:#f3d18d}
+#preview{height:64vh;background:#fff;color:#222;border:0;width:100%;border-radius:.3rem}
+#textEdit{height:200px}.smallnote{font-size:.88rem;color:#c9d0d6}
+@media(max-width:1050px){.workarea{grid-template-columns:1fr 1fr}.panel:last-child{grid-column:1/-1}}
+@media(max-width:700px){.workarea{display:block}.panel{margin-bottom:1rem}}
+</style></head><body class="bg-dark text-light">
+<nav class="navbar navbar-dark bg-primary mb-3"><div class="container-fluid"><a class="navbar-brand" href="/preacher-training-grounds/">Preacher Training Grounds</a><a class="btn btn-outline-light" href="/preacher-training-grounds/pages/sermon-development-studio.html">Studio Home</a></div></nav>
+<main class="container-fluid pb-5">
+<h1 class="h2">Sermon Development Studio <span class="badge bg-info text-dark fs-6">Browser Edition</span></h1>
+<p>Import a Word sermon, review its outline, make corrections, and export. Processing happens in your browser. Your sermon is not uploaded to our website.</p>
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+<label class="btn btn-primary mb-0">Import DOCX <input type="file" id="file" accept=".docx" hidden></label>
+<label for="mode">Formatting</label><select id="mode" class="form-select w-auto"><option value="standardize">Standardize</option><option value="preserve">Preserve Original</option></select>
+<button class="btn btn-outline-light" id="reparse">Reparse</button>
+<button class="btn btn-success" id="exportHtml">Export HTML</button>
+<button class="btn btn-outline-light" id="exportJson">Export JSON</button>
+</div>
+<p class="smallnote" id="status" role="status">Ready. Import a DOCX file to begin. Requires an internet connection to load the document-reading library.</p>
+<div class="workarea">
+<section class="panel"><h2 class="h5">Sermon Information</h2><div id="metadata"></div><p class="smallnote mt-3">Fields are optional except the title. Editing here changes the exported version, not the original Word file.</p></section>
+<section class="panel"><h2 class="h5">Outline Editor</h2><div id="outline" aria-label="Sermon outline"></div>
+<div class="mt-3"><label for="textEdit" class="form-label">Selected paragraph or heading</label><textarea id="textEdit" class="form-control" placeholder="Select an outline line to edit"></textarea></div>
+<div class="d-flex flex-wrap gap-2 mt-2"><button id="saveLine" class="btn btn-primary btn-sm">Save Edit</button><button id="promote" class="btn btn-outline-light btn-sm">Make Main Point</button><button id="demote" class="btn btn-outline-light btn-sm">Demote Heading</button><button id="deleteLine" class="btn btn-danger btn-sm">Delete Line</button></div>
+<div class="mt-3"><label for="kind" class="form-label">Paragraph type</label><select id="kind" class="form-select"><option value="text">Ordinary text</option><option value="subpoint">A., B., C. subpoint</option><option value="number">1., 2., 3. point</option><option value="lower">a., b., c. point</option><option value="deep_detail">i., ii., iii. point</option><option value="bullet">Bullet</option><option value="transition">Transition</option></select><button id="applyKind" class="btn btn-outline-light btn-sm mt-2">Apply Type</button></div>
+<div class="d-flex gap-2 mt-2"><button id="up" class="btn btn-outline-light btn-sm">Move Up</button><button id="down" class="btn btn-outline-light btn-sm">Move Down</button></div>
+</section>
+<section class="panel"><h2 class="h5">Live HTML Preview</h2><iframe id="preview" title="Standardized sermon preview" sandbox=""></iframe></section>
+</div>
+<p class="smallnote mt-3">Browser edition v1: DOCX text and common Word list numbering are supported. Complex Word layouts, floating objects, and unusual custom numbering may require manual review. PDF/TXT import, full library management, and Word export are planned.</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+let model=null, originalFile=null, selected=null, changed=false;
+const fields=['title','author','date','location','service','scripture','theme'];
+const escapeHTML=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function setStatus(msg){$('status').textContent=msg;}
+function elements(node,tag){return Array.from(node?.getElementsByTagNameNS(W,tag)||[]);}
+function direct(node,tag){return Array.from(node?.children||[]).filter(e=>e.localName===tag&&e.namespaceURI===W);}
+function first(node,tag){return elements(node,tag)[0]||null;}
+function attr(node,name){return node?.getAttributeNS(W,name)??node?.getAttribute('w:'+name)??null;}
+function paragraphText(p){return elements(p,'t').map(x=>x.textContent).join('').trim();}
+function xmlParse(s){const d=new DOMParser().parseFromString(s,'application/xml');if(d.querySelector('parsererror'))throw Error('Invalid Word XML');return d;}
+function roman(n){let r='';for(const [v,s] of [[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){r+=s;n-=v;}return r;}
+function numberDefinitions(xml){const map={};if(!xml)return map;const abs={};for(const a of elements(xml,'abstractNum')){const id=attr(a,'abstractNumId');abs[id]={};for(const l of direct(a,'lvl'))abs[id][Number(attr(l,'ilvl')||0)]=attr(first(l,'numFmt'),'val')||'decimal';}
+for(const n of elements(xml,'num')){const id=attr(n,'numId'),aid=attr(first(n,'abstractNumId'),'val');map[id]=abs[aid]||{};}return map;}
+function listInfo(p,defs){const ppr=direct(p,'pPr')[0],npr=direct(ppr,'numPr')[0];if(!npr)return null;const id=attr(first(npr,'numId'),'val');if(!id)return null;const level=Number(attr(first(npr,'ilvl'),'val')||0);const fmt=defs[id]?.[level]||'decimal';return {numId:id,level,format:fmt,kind:fmt==='bullet'?'bullet':'number'};}
+async function readDocx(file){if(!window.JSZip)throw Error('Document reader failed to load. Check your internet connection.');if(file.size>30*1024*1024)throw Error('This prototype accepts DOCX files up to 30 MB.');const zip=await JSZip.loadAsync(await file.arrayBuffer());
+async function part(name){return zip.file(name)?xmlParse(await zip.file(name).async('string')):null;}
+const doc=await part('word/document.xml');if(!doc)throw Error('This file has no Word document.xml');const defs=numberDefinitions(await part('word/numbering.xml'));
+const raw=[];const body=first(doc,'body');for(const child of body.children){if(child.localName==='p'){const text=paragraphText(child);if(text)raw.push({text,list:listInfo(child,defs)});}else if(child.localName==='tbl'){for(const row of direct(child,'tr'))for(const cell of direct(row,'tc'))for(const p of direct(cell,'p')){const text=paragraphText(p);if(text)raw.push({text,list:listInfo(p,defs)});}}}
+const headers=[],footers=[];for(const name of Object.keys(zip.files)){if(/^word\/header\d+\.xml$/.test(name)||/^word\/footer\d+\.xml$/.test(name)){const x=await part(name);const txt=elements(x,'p').map(paragraphText).filter(Boolean);(name.includes('header')?headers:footers).push(...txt);}}
+const meta={title:file.name.replace(/\.docx$/i,''),author:'',date:'',location:'',service:'',scripture:'',theme:''};
+if(headers.length){const h=headers[0],parts=h.split(/\t|\s{3,}/).map(s=>s.trim()).filter(Boolean);if(parts.length>=3){meta.location=parts[0];meta.title=parts[1];meta.service=parts[2];}else{meta.title=h;const m=h.match(/\((AM|PM)\s*[-–]\s*([^)]*)\)/i);if(m){meta.service=m[1].toUpperCase();meta.location=m[2].trim();meta.title=h.slice(0,m.index).trim();}}}
+const dateMatch=footers.join(' ').match(/\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4}\b/i);if(dateMatch)meta.date=dateMatch[0];
+if(/^Sermon\s*:/i.test(raw[0]?.text||''))meta.title=raw.shift().text.replace(/^Sermon\s*:\s*/i,'').trim();
+for(const r of raw){const m=r.text.match(/^(?:SR|Scripture\s*Reading)\s*[-:–]\s*(.+)$/i);if(m&&!meta.scripture)meta.scripture=m[1];if(/^theme:/i.test(r.text))meta.theme=r.text.split(':').slice(1).join(':').trim();const intro=r.text.match(/^Introduction\s*:\s*Scripture\s*Reading\s*[-:–]\s*(.+)$/i);if(intro&&!meta.scripture)meta.scripture=intro[1];}
+return {meta,raw,headers,footers,source:file.name};}
+function structure(parsed,mode){const {raw,meta}=parsed,groups={};raw.forEach((r,i)=>{if(r.list?.kind==='number'&&r.list.level===0)(groups[r.list.numId]??=[]).push(i);});const promoted=new Set();
+if(mode==='standardize')for(const indices of Object.values(groups)){if(indices.length<2||indices.length>10)continue;let evidence=0;indices.forEach((start,j)=>{const end=indices[j+1]??raw.length;if(raw.slice(start+1,end).some(x=>!x.list&&x.text.length>90))evidence++;});if(evidence>=2&&indices.every(i=>raw[i].text.length<110))indices.forEach(i=>promoted.add(i));}
+const sections=[{kind:'introduction',label:'Introduction',items:[]}];let current=sections[0],next=1;
+raw.forEach((r,i)=>{const t=r.text;if(/^conclusion\b\s*:?(?:\s*$)/i.test(t)){current={kind:'conclusion',label:'Conclusion',items:[]};sections.push(current);return;}if(/^invitation\s*:/i.test(t)){current={kind:'invitation',label:'Invitation',items:[]};sections.push(current);const rem=t.split(':').slice(1).join(':').trim();if(rem)current.items.push({kind:'text',text:rem});return;}
+const rm=!r.list&&t.match(/^([IVX]+)\.\s+(.+)$/);if(rm&&rm[1]===roman(next)){current={kind:'main',label:roman(next++),title:rm[2],items:[]};sections.push(current);return;}
+if(promoted.has(i)){current={kind:'main',label:roman(next++),title:t,items:[],inferred:true};sections.push(current);return;}
+if(/^theme:/i.test(t))return;
+let item;if(r.list)item={kind:r.list.kind,text:t,numId:r.list.numId,level:r.list.level,format:r.list.format};else if(/^([A-Z])\.\s+/.test(t)){const m=t.match(/^([A-Z])\.\s+(.+)/);item={kind:'subpoint',label:m[1],text:m[2]};}else if(/^\d+\.\s+/.test(t))item={kind:'number',text:t.replace(/^\d+\.\s+/,''),numId:'typed',level:0};else if(/^[-•]\s+/.test(t))item={kind:'bullet',text:t.replace(/^[-•]\s+/,''),numId:'typed',level:0};else if(/^transition/i.test(t))item={kind:'transition',text:t};else item={kind:'text',text:t};current.items.push(item);
+});return {source:parsed.source,mode,metadata:{...meta},sections,headers:parsed.headers,footers:parsed.footers};}
+function syncMetadata(){if(!model)return;for(const f of fields)model.metadata[f]=$('meta_'+f).value.trim();}
+function renderMeta(){const box=$('metadata');box.replaceChildren();for(const f of fields){const wrap=document.createElement('div');wrap.className='mb-2';const label=document.createElement('label');label.className='form-label mb-1';label.textContent=f[0].toUpperCase()+f.slice(1);label.htmlFor='meta_'+f;const input=document.createElement('input');input.className='form-control';input.id='meta_'+f;input.value=model.metadata[f]||'';input.addEventListener('input',()=>{syncMetadata();changed=true;preview();});wrap.append(label,input);box.append(wrap);}}
+function outline(){const box=$('outline');box.replaceChildren();if(!model)return;model.sections.forEach((sec,si)=>{const heading=document.createElement('button');heading.type='button';heading.className='outline-row main'+(selected?.si===si&&selected.ii===null?' selected':'');heading.textContent=sec.kind==='main'?sec.label+'. '+sec.title:sec.label;heading.onclick=()=>choose(si,null);box.append(heading);sec.items.forEach((item,ii)=>{const b=document.createElement('button');b.type='button';b.className='outline-row'+(selected?.si===si&&selected.ii===ii?' selected':'');b.style.paddingLeft='1.5rem';b.textContent=(item.kind==='subpoint'?(item.label||'A')+'. ':'')+item.text.slice(0,150);b.onclick=()=>choose(si,ii);box.append(b);});});}
+function choose(si,ii){selected={si,ii};const s=model.sections[si];$('textEdit').value=ii===null?(s.title||s.label):s.items[ii].text;$('kind').value=ii===null?'text':s.items[ii].kind;outline();}
+function selectedItem(){if(!model||!selected)throw Error('Select an outline line first.');return model.sections[selected.si];}
+function renumber(){let n=0;for(const s of model.sections)if(s.kind==='main')s.label=roman(++n);}
+function change(){changed=true;outline();preview();}
+function htmlOutput(){if(!model)return '';syncMetadata();const m=model.metadata;let out=`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escapeHTML(m.title)}</title><style>body{font:17px/1.55 Georgia,serif;max-width:900px;margin:2rem auto;padding:1rem;color:#222}h1{text-align:center}h2{margin-top:2rem}.meta{border-bottom:2px solid #555;padding-bottom:1rem}.sub{margin-left:1.5rem;font-weight:bold}.prose{margin:.5rem 0 .5rem 2rem}ol,ul{margin-left:2rem}li{margin:.3rem 0}li>p{margin:.3rem 0}</style></head><body><h1>${escapeHTML(m.title)}</h1><div class="meta">`;
+for(const f of fields.filter(f=>f!=='title'))if(m[f])out+=`<div><strong>${escapeHTML(f[0].toUpperCase()+f.slice(1))}:</strong> ${escapeHTML(m[f])}</div>`;out+='</div>';
+for(const sec of model.sections){out+=`<h2>${escapeHTML(sec.kind==='main'?sec.label+'. '+sec.title:sec.label)}</h2>`;let active=null,open=false;
+const close=()=>{if(active){if(open)out+='</li>';out+=active==='bullet'?'</ul>':'</ol>';active=null;open=false;}};
+for(const item of sec.items){const k=item.kind,t=escapeHTML(item.text);if(['number','bullet','lower','deep_detail'].includes(k)){if(active!==k){close();active=k;const style=k==='lower'?' style="list-style-type:lower-alpha"':k==='deep_detail'?' style="list-style-type:lower-roman"':'';out+=k==='bullet'?'<ul>':'<ol'+style+'>';}if(open)out+='</li>';out+='<li>'+t;open=true;}else{if(k==='subpoint'){close();out+=`<p class="sub">${escapeHTML(item.label||'A')}. ${t}</p>`;}else if(active&&open){out+=`<p>${t}</p>`;}else out+=`<p class="prose">${t}</p>`;}}
+close();}return out+'</body></html>';}
+function preview(){$('preview').srcdoc=htmlOutput();}
+function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function safeStem(){return (model?.metadata.title||'sermon').replace(/[^a-z0-9_-]+/gi,'_').slice(0,80)||'sermon';}
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;originalFile=f;await loadFile();});
+async function loadFile(){if(!originalFile)return;try{if(changed&&!confirm('Reimporting will discard unsaved edits. Continue?'))return;setStatus('Reading '+originalFile.name+'...');const parsed=await readDocx(originalFile);model=structure(parsed,$('mode').value);selected=null;changed=false;renderMeta();outline();$('textEdit').value='';preview();setStatus('Imported '+originalFile.name+'. Review main points before exporting.');}catch(e){setStatus('Import failed: '+e.message);console.error(e);}}
+$('reparse').onclick=loadFile;
+$('saveLine').onclick=()=>{try{const s=selectedItem(),v=$('textEdit').value.trim();if(!v)throw Error('Text cannot be blank. Use Delete Line to remove a paragraph.');if(selected.ii===null){if(s.kind!=='main')throw Error('Select a main heading or paragraph.');s.title=v;}else s.items[selected.ii].text=v;change();setStatus('Edit saved in this session. Export to keep it.');}catch(e){alert(e.message);}};
+$('promote').onclick=()=>{try{const s=selectedItem();if(selected.ii===null)throw Error('Select a paragraph to make a main point.');const idx=selected.ii;model.sections.splice(selected.si+1,0,{kind:'main',label:'',title:s.items[idx].text,items:s.items.splice(idx+1)});s.items.splice(idx,1);renumber();selected=null;change();}catch(e){alert(e.message);}};
+$('demote').onclick=()=>{try{const s=selectedItem();if(selected.ii!==null||s.kind!=='main'||selected.si===0)throw Error('Select a main heading to demote.');model.sections.splice(selected.si,1);const prev=model.sections[selected.si-1];prev.items.push({kind:'text',text:s.title},...s.items);renumber();selected=null;change();}catch(e){alert(e.message);}};
+$('deleteLine').onclick=()=>{try{const s=selectedItem();if(selected.ii===null)throw Error('Select a paragraph, not an entire section.');if(!confirm('Delete the selected paragraph from the standardized version?'))return;s.items.splice(selected.ii,1);selected=null;$('textEdit').value='';change();}catch(e){alert(e.message);}};
+$('applyKind').onclick=()=>{try{const s=selectedItem();if(selected.ii===null)throw Error('Select a paragraph.');const item=s.items[selected.ii],kind=$('kind').value;textContentCleanup(item,kind);change();}catch(e){alert(e.message);}};
+function textContentCleanup(item,kind){const text=item.text;for(const k of Object.keys(item))delete item[k];item.kind=kind;item.text=text;if(kind==='subpoint')item.label='A';if(['number','bullet','lower','deep_detail'].includes(kind)){item.numId='manual';item.level=0;}}
+for(const [id,d] of [['up',-1],['down',1]])$(id).onclick=()=>{try{const s=selectedItem(),i=selected.ii;if(i===null||i+d<0||i+d>=s.items.length)throw Error('Cannot move this paragraph.');[s.items[i],s.items[i+d]]=[s.items[i+d],s.items[i]];selected.ii+=d;change();}catch(e){alert(e.message);}};
+$('exportHtml').onclick=()=>{if(!model)return alert('Import a sermon first.');if(!model.metadata.title.trim())return alert('A title is required.');download(safeStem()+'.html',htmlOutput(),'text/html;charset=utf-8');setStatus('HTML exported.');};
+$('exportJson').onclick=()=>{if(!model)return alert('Import a sermon first.');syncMetadata();download(safeStem()+'.json',JSON.stringify(model,null,2),'application/json');setStatus('JSON exported.');};
+window.addEventListener('beforeunload',e=>{if(changed){e.preventDefault();e.returnValue='';}});
+</script></body></html>
