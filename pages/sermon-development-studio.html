@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sermon Development Studio | Preacher Training Grounds</title>
+
+    <!-- Existing Bootswatch Darkly Stylesheet -->
+    <link rel="stylesheet"
+          href="/preacher-training-grounds/assets/dist/css/bootstrap(darkly).min.css">
+
+    <style>
+        .studio-card {
+            height: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .studio-card .btn {
+            min-height: 55px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .studio-card p {
+            line-height: 1.6;
+        }
+
+        .studio-section {
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 576px) {
+            .studio-card {
+                margin-bottom: 1rem;
+            }
+
+            .studio-card .btn {
+                font-size: 1.1rem;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-dark text-light">
+
+<!-- GLOBAL NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+    <div class="container">
+
+        <a class="navbar-brand"
+           href="/preacher-training-grounds/">
+            Home
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav"
+                aria-controls="navbarNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+
+            <ul class="navbar-nav ms-auto">
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="/preacher-training-grounds/pages/scripture-encouragement.html">
+                        Scripture Encouragement
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="/preacher-training-grounds/pages/daily-bible-study.html">
+                        Daily Bible Study
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="/preacher-training-grounds/pages/sermon-types.html">
+                        Sermon Types
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="/preacher-training-grounds/pages/sermon-builder.html">
+                        Sermon Builder
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="/preacher-training-grounds/pages/series-planner.html">
+                        Series Planner
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="/preacher-training-grounds/pages/training-modules.html">
+                        Training Modules
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="/preacher-training-grounds/pages/wisdom-library.html">
+                        Wisdom Library
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="/preacher-training-grounds/pages/about.html">
+                        About
+                    </a>
+                </li>
+
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="container pb-5">
+
+    <!-- INTRODUCTION -->
+    <div class="p-4 mb-4 bg-primary text-light rounded text-center">
+
+        <h1 class="display-5">
+            Sermon Development Studio
+        </h1>
+
+        <p class="lead">
+            A practical tool for learning to prepare sermons,
+            organizing biblical studies, and developing lessons
+            grounded in the Word of God.
+        </p>
+
+        <hr class="border-light">
+
+        <p>
+            Whether you are preparing your first sermon or have
+            preached for many years, Sermon Development Studio
+            is designed to help you study, organize, and
+            communicate God's Word effectively.
+        </p>
+
+    </div>
+
+    <!-- GETTING STARTED -->
+    <section class="studio-section">
+
+        <h2 class="text-center mb-4">
+            Where Would You Like to Begin?
+        </h2>
+
+        <div class="row g-4">
+
+            <!-- BEGINNER TRAINING -->
+            <div class="col-md-6 col-lg-4">
+
+                <div class="card bg-secondary text-light studio-card">
+
+                    <div class="card-body d-flex flex-column">
+
+                        <h3 class="h4">
+                            Learn Sermon Development
+                        </h3>
+
+                        <p>
+                            New to preaching or teaching?
+                            Learn how to select a topic, study
+                            Scripture, organize main points,
+                            and prepare a biblical lesson.
+                        </p>
+
+                        <a class="btn btn-primary btn-lg mt-auto"
+                           href="/preacher-training-grounds/pages/training-modules.html">
+
+                            Start Learning
+
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- SERMON BUILDER -->
+            <div class="col-md-6 col-lg-4">
+
+                <div class="card bg-secondary text-light studio-card">
+
+                    <div class="card-body d-flex flex-column">
+
+                        <h3 class="h4">
+                            Create a Sermon Outline
+                        </h3>
+
+                        <p>
+                            Begin developing a sermon using
+                            a structured outline with a title,
+                            introduction, main points,
+                            supporting Scriptures, and conclusion.
+                        </p>
+
+                        <a class="btn btn-primary btn-lg mt-auto"
+                           href="/preacher-training-grounds/pages/sermon-builder.html">
+
+                            Open Sermon Builder
+
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- SERIES PLANNER -->
+            <div class="col-md-6 col-lg-4">
+
+                <div class="card bg-secondary text-light studio-card">
+
+                    <div class="card-body d-flex flex-column">
+
+                        <h3 class="h4">
+                            Plan a Sermon Series
+                        </h3>
+
+                        <p>
+                            Organize related lessons into
+                            a series that develops a biblical
+                            subject in a logical and
+                            understandable progression.
+                        </p>
+
+                        <a class="btn btn-primary btn-lg mt-auto"
+                           href="/preacher-training-grounds/pages/series-planner.html">
+
+                            Open Series Planner
+
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SERMON LIBRARY -->
+    <section class="studio-section">
+
+        <h2 class="text-center mb-4">
+            Personal Sermon Library
+        </h2>
+
+        <div class="row g-4">
+
+            <div class="col-md-6">
+
+                <div class="card bg-secondary text-light studio-card">
+
+                    <div class="card-body">
+
+                        <h3 class="h4">
+                            My Sermon Library
+                        </h3>
+
+                        <p>
+                            Organize your existing sermons
+                            in a searchable personal library.
+
+                            The planned application will support
+                            Word documents, PDFs, text files,
+                            and additional document formats.
+                        </p>
+
+                        <p>
+                            Your sermon collection will remain
+                            stored on your own device.
+                        </p>
+
+                        <span class="badge bg-info text-dark">
+                            In Development
+                        </span>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- DESKTOP APPLICATION -->
+            <div class="col-md-6">
+
+                <div class="card bg-secondary text-light studio-card">
+
+                    <div class="card-body">
+
+                        <h3 class="h4">
+                            Download Sermon Development Studio
+                        </h3>
+
+                        <p>
+                            A downloadable desktop application
+                            is being developed to help users
+                            manage sermon libraries, develop
+                            outlines, and prepare manuscripts.
+                        </p>
+
+                        <p>
+                            No account will be required.
+                            Optional local AI assistance
+                            is planned for a future release.
+                        </p>
+
+                        <span class="badge bg-info text-dark">
+                            Coming Soon
+                        </span>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- PRIVACY INFORMATION -->
+    <div class="alert alert-info mt-5">
+
+        <h3 class="h5">
+            Your Sermons Remain Your Property
+        </h3>
+
+        <p class="mb-0">
+            Sermon Development Studio is being designed
+            with privacy in mind. The desktop application
+            will store sermon files locally unless users
+            intentionally choose to export or share them.
+            Regular backups are recommended.
+        </p>
+
+    </div>
+
+</main>
+
+<!-- BOOTSTRAP JAVASCRIPT -->
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous">
+</script>
+
+</body>
+</html>
