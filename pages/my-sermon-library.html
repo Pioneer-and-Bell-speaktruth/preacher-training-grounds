@@ -174,6 +174,57 @@
 
   </section>
 
+  <!-- LIBRARY BACKUP AND RESTORE -->
+
+<section class="card bg-secondary text-light library-card">
+
+  <div class="card-body">
+
+    <h2 class="h4">Library Backup and Restore</h2>
+
+    <p>
+      Protect your sermon collection by downloading
+      a backup containing your original Word and PDF
+      documents along with their library information.
+    </p>
+
+    <div class="d-flex flex-wrap gap-2">
+
+      <button
+        type="button"
+        id="backupLibrary"
+        class="btn btn-success">
+        Backup My Sermon Library
+      </button>
+
+      <label class="btn btn-outline-light mb-0">
+        Restore Sermon Library
+
+        <input
+          type="file"
+          id="restoreLibrary"
+          accept=".zip"
+          hidden>
+      </label>
+
+    </div>
+
+    <p
+      id="backupStatus"
+      class="small-note mt-3"
+      role="status">
+      No backup operation in progress.
+    </p>
+
+    <p class="small-note">
+      Restore merges sermons into your existing library.
+      Existing records are not automatically deleted.
+    </p>
+
+  </div>
+
+</section>
+  
   <!-- SEARCH SECTION -->
 
   <section class="card bg-secondary text-light library-card">
@@ -1059,7 +1110,410 @@ $('searchInput').addEventListener(
   displaySermons
 );
 
+// ========================================
+// PHASE 3: LIBRARY BACKUP AND RESTORE
+// ========================================
 
+const BACKUP_FORMAT = 'ptg-sermon-library-v1';
+
+function setBackupStatus(message) {
+
+  $('backupStatus').textContent = message;
+
+}
+
+
+// DOWNLOAD BACKUP FILE
+
+function downloadBackup(blob, filename) {
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = filename;
+
+  document.body.appendChild(link);
+
+  link.click();
+  link.remove();
+
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 5000);
+
+}
+
+
+// CREATE LIBRARY BACKUP
+
+$('backupLibrary').addEventListener('click', async () => {
+
+  const button = $('backupLibrary');
+
+  button.disabled = true;
+
+  try {
+
+    if (!window.JSZip) {
+      throw new Error('ZIP library unavailable.');
+    }
+
+    const sermons = await getAllSermons();
+
+    if (!sermons.length) {
+
+      alert('Your sermon library is empty.');
+
+      return;
+
+    }
+
+    setBackupStatus(
+      `Preparing backup of ${sermons.length} sermons...`
+    );
+
+    const zip = new JSZip();
+
+    const manifest = {
+
+      format: BACKUP_FORMAT,
+
+      created: new Date().toISOString(),
+
+      count: sermons.length,
+
+      sermons: []
+
+    };
+
+    for (let i = 0; i < sermons.length; i++) {
+
+      const sermon = sermons[i];
+
+      if (!sermon.originalFile) {
+        throw new Error(
+          `Original file missing for: ${sermon.title}`
+        );
+      }
+
+      const extension = sermon.type;
+
+      const filePath =
+        `documents/${sermon.id}.${extension}`;
+
+      zip.file(
+        filePath,
+        sermon.originalFile
+      );
+
+      // Preserve all searchable metadata.
+      // Store the original document separately.
+      const {
+        originalFile,
+        ...metadata
+      } = sermon;
+
+      manifest.sermons.push({
+
+        ...metadata,
+
+        backupPath: filePath
+
+      });
+
+      setBackupStatus(
+        `Adding sermon ${i + 1} of ${sermons.length}...`
+      );
+
+    }
+
+    zip.file(
+      'library-manifest.json',
+      JSON.stringify(manifest, null, 2)
+    );
+
+    setBackupStatus('Compressing library backup...');
+
+    const blob = await zip.generateAsync({
+
+      type: 'blob',
+
+      compression: 'DEFLATE',
+
+      compressionOptions: {
+        level: 6
+      }
+
+    });
+
+    const date = new Date()
+      .toISOString()
+      .slice(0, 10);
+
+    downloadBackup(
+      blob,
+      `PreacherTrainingGrounds-Library-${date}.zip`
+    );
+
+    setBackupStatus(
+      `Backup created successfully: ${sermons.length} sermons.`
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
+    setBackupStatus(
+      'Backup failed: ' + error.message
+    );
+
+    alert(
+      'Unable to create library backup:\n' +
+      error.message
+    );
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+
+});
+
+
+// RESTORE LIBRARY BACKUP
+
+$('restoreLibrary').addEventListener(
+  'change',
+  async event => {
+
+    const file = event.target.files[0];
+
+    if (!file) {
+      return;
+    }
+
+    try {
+
+      if (!window.JSZip) {
+        throw new Error('ZIP library unavailable.');
+      }
+
+      if (file.size > 250 * 1024 * 1024) {
+        throw new Error(
+          'Backup exceeds the 250 MB restore limit.'
+        );
+      }
+
+      setBackupStatus('Reading backup file...');
+
+      const zip = await JSZip.loadAsync(
+        await file.arrayBuffer()
+      );
+
+      const manifestFile = zip.file(
+        'library-manifest.json'
+      );
+
+      if (!manifestFile) {
+
+        throw new Error(
+          'This is not a recognized sermon library backup.'
+        );
+
+      }
+
+      const manifest = JSON.parse(
+        await manifestFile.async('string')
+      );
+
+      if (
+        manifest.format !== BACKUP_FORMAT ||
+        !Array.isArray(manifest.sermons)
+      ) {
+
+        throw new Error(
+          'Unsupported library backup format.'
+        );
+
+      }
+
+      if (manifest.sermons.length > 10000) {
+        throw new Error(
+          'Backup contains too many records.'
+        );
+      }
+
+      const confirmed = confirm(
+        `Restore ${manifest.sermons.length} sermons?\n\n` +
+        'Existing sermons will be preserved.\n' +
+        'Matching records will be skipped.'
+      );
+
+      if (!confirmed) {
+        setBackupStatus('Restore canceled.');
+        return;
+      }
+
+      const existing = await getAllSermons();
+
+      const existingIds = new Set(
+        existing.map(item => item.id)
+      );
+
+      const existingHashes = new Set(
+        existing
+          .map(item => item.fileHash)
+          .filter(Boolean)
+      );
+
+      let restored = 0;
+      let skipped = 0;
+      let failed = 0;
+
+      for (
+        let i = 0;
+        i < manifest.sermons.length;
+        i++
+      ) {
+
+        const record = manifest.sermons[i];
+
+        try {
+
+          if (
+            !record ||
+            typeof record.id !== 'string' ||
+            typeof record.title !== 'string' ||
+            !['docx', 'pdf'].includes(record.type)
+          ) {
+            throw new Error('Invalid sermon record.');
+          }
+
+          if (
+            existingIds.has(record.id) ||
+            (
+              record.fileHash &&
+              existingHashes.has(record.fileHash)
+            )
+          ) {
+
+            skipped++;
+            continue;
+
+          }
+
+          const expectedPath =
+            `documents/${record.id}.${record.type}`;
+
+          if (record.backupPath !== expectedPath) {
+            throw new Error('Invalid document path.');
+          }
+
+          const archivedFile = zip.file(expectedPath);
+
+          if (!archivedFile) {
+            throw new Error('Original document missing.');
+          }
+
+          const fileData = await archivedFile.async(
+            'uint8array'
+          );
+
+          if (fileData.byteLength > 30 * 1024 * 1024) {
+            throw new Error('Document exceeds 30 MB.');
+          }
+
+          const originalFile = new File(
+            [fileData],
+            record.filename ||
+              `${record.title}.${record.type}`,
+            {
+              type: record.type === 'pdf'
+                ? 'application/pdf'
+                : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+            }
+          );
+
+          const {
+            backupPath,
+            ...metadata
+          } = record;
+
+          const sermon = {
+
+            ...metadata,
+
+            originalFile
+
+          };
+
+          await saveSermon(sermon);
+
+          existingIds.add(sermon.id);
+
+          if (sermon.fileHash) {
+            existingHashes.add(sermon.fileHash);
+          }
+
+          restored++;
+
+        } catch (error) {
+
+          console.error(
+            'Restore error:',
+            record?.title,
+            error
+          );
+
+          failed++;
+
+        }
+
+        setBackupStatus(
+          `Restoring ${i + 1} of ${manifest.sermons.length}...`
+        );
+
+      }
+
+      await displaySermons();
+
+      setBackupStatus(
+        `Restore complete: ${restored} restored, ` +
+        `${skipped} skipped, ${failed} failed.`
+      );
+
+      alert(
+        'Library Restore Complete!\n\n' +
+        `Restored: ${restored}\n` +
+        `Skipped: ${skipped}\n` +
+        `Failed: ${failed}`
+      );
+
+    } catch (error) {
+
+      console.error(error);
+
+      setBackupStatus(
+        'Restore failed: ' + error.message
+      );
+
+      alert(
+        'Unable to restore library:\n' +
+        error.message
+      );
+
+    } finally {
+
+      event.target.value = '';
+
+    }
+
+  }
+);
+  
 // INITIALIZE
 
 openDatabase()
