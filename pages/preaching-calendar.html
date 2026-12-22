@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+
+  <title>
+    Preaching Calendar | Preacher Training Grounds
+  </title>
+
+  <link
+    rel="stylesheet"
+    href="/preacher-training-grounds/assets/dist/css/bootstrap(darkly).min.css"
+  >
+
+  <style>
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .cal-weekday {
+      text-align: center;
+      font-weight: bold;
+      padding: 8px;
+    }
+
+    .cal-day {
+      border: 1px solid #697681;
+      min-height: 110px;
+      padding: 5px;
+      min-width: 0;
+      background: #30363b;
+    }
+
+    .cal-day-button {
+      border: 0;
+      background: transparent;
+      color: white;
+      font-weight: bold;
+    }
+
+    .cal-entry {
+      display: block;
+      width: 100%;
+      margin: 3px 0;
+      padding: 4px;
+      border: 0;
+      border-radius: 4px;
+      text-align: left;
+      background: #375a7f;
+      color: white;
+      font-size: .75rem;
+      overflow-wrap: anywhere;
+    }
+
+    .cal-empty {
+      background: transparent;
+    }
+
+    .small-note {
+      color: #cbd2d9;
+    }
+
+    @media(max-width:700px) {
+      .cal-day {
+        min-height: 68px;
+        padding: 2px;
+      }
+
+      .cal-entry {
+        font-size: .62rem;
+      }
+
+      .cal-weekday {
+        font-size: .8rem;
+        padding: 3px;
+      }
+    }
+  </style>
+
+</head>
+
+<body class="bg-dark text-light">
+
+  <main class="container pb-5">
+
+    <h1>My Preaching Calendar</h1>
+
+    <p class="lead">
+      Plan sermons and series lessons for upcoming preaching dates.
+    </p>
+
+    <div class="alert alert-info">
+      This first version is a personal planning calendar.
+      It does not yet retrieve or modify Django monthly assignments.
+      Enter dates manually until the secure Django connection
+      is developed.
+    </div>
+
+    <!-- MONTHLY CALENDAR -->
+
+    <section class="card bg-secondary text-light p-3 mb-4">
+
+      <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+
+        <button
+          type="button"
+          id="prevMonth"
+          class="btn btn-outline-light"
+        >
+          Previous
+        </button>
+
+        <h2 id="monthLabel" class="h4 m-0"></h2>
+
+        <button
+          type="button"
+          id="nextMonth"
+          class="btn btn-outline-light"
+        >
+          Next
+        </button>
+
+        <button
+          type="button"
+          id="todayMonth"
+          class="btn btn-info"
+        >
+          Current Month
+        </button>
+
+      </div>
+
+      <div id="calendarGrid" class="cal-grid"></div>
+
+    </section>
+
+    <div class="row g-3">
+
+      <!-- SERMON PLANNING FORM -->
+
+      <div class="col-lg-7">
+
+        <section class="card bg-secondary text-light p-3">
+
+          <h2 class="h4">Plan a Sermon</h2>
+
+          <form id="calForm">
+
+            <input id="calId" type="hidden">
+
+            <div class="mb-3">
+
+              <label class="form-label" for="calDate">
+                Preaching Date
+              </label>
+
+              <input
+                class="form-control"
+                type="date"
+                id="calDate"
+                required
+              >
+
+            </div>
+
+            <div class="mb-3">
+
+              <label class="form-label" for="calService">
+                Service
+              </label>
+
+              <select id="calService" class="form-select">
+
+                <option>Sunday Morning</option>
+                <option>Sunday Evening</option>
+                <option>Wednesday Evening</option>
+                <option>Other</option>
+
+              </select>
+
+            </div>
+
+            <div class="mb-3">
+
+              <label class="form-label" for="calTitle">
+                Sermon Title
+              </label>
+
+              <input
+                class="form-control"
+                id="calTitle"
+                required
+              >
+
+            </div>
+
+            <div class="mb-3">
+
+              <label class="form-label" for="calLinked">
+                Related Draft or Series Lesson
+              </label>
+
+              <select id="calLinked" class="form-select">
+
+                <option value="">
+                  No sermon selected
+                </option>
+
+              </select>
+
+            </div>
+
+            <div class="mb-3">
+
+              <label class="form-label" for="calStatus">
+                Preparation Status
+              </label>
+
+              <select id="calStatus" class="form-select">
+
+                <option>Not Started</option>
+                <option>In Progress</option>
+                <option>Ready for Review</option>
+                <option>Ready to Preach</option>
+                <option>Completed</option>
+
+              </select>
+
+            </div>
+
+            <div class="mb-3">
+
+              <label class="form-label" for="calNotes">
+                Planning Notes
+              </label>
+
+              <textarea
+                id="calNotes"
+                class="form-control"
+                rows="3"
+              ></textarea>
+
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+
+              <button
+                type="submit"
+                class="btn btn-success"
+              >
+                Save Preaching Plan
+              </button>
+
+              <button
+                type="button"
+                id="calClear"
+                class="btn btn-outline-light"
+              >
+                New / Clear
+              </button>
+
+              <button
+                type="button"
+                id="calDelete"
+                class="btn btn-danger"
+                hidden
+              >
+                Delete Plan
+              </button>
+
+            </div>
+
+            <p
+              id="calMessage"
+              class="small-note mt-3"
+              role="status"
+            ></p>
+
+          </form>
+
+        </section>
+
+      </div>
+
+      <!-- UPCOMING PREACHING PLANS -->
+
+      <div class="col-lg-5">
+
+        <section class="card bg-secondary text-light p-3">
+
+          <h2 class="h4">
+            Upcoming Preaching Plans
+          </h2>
+
+          <div id="upcomingList"></div>
+
+        </section>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- CALENDAR MODULE -->
+
+  <script src="preaching-calendar.js?v=1"></script>
+
+  <!-- SHARED NAVIGATION -->
+
+  <script src="ptg-navigation.js?v=2"></script>
+
+</body>
+</html>
