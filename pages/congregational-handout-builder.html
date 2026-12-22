@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+
+  <title>
+    Congregational Handout Builder | Preacher Training Grounds
+  </title>
+
+  <link
+    rel="stylesheet"
+    href="/preacher-training-grounds/assets/dist/css/bootstrap(darkly).min.css"
+  >
+
+  <style>
+    .handout-paper {
+      background: white;
+      color: #111;
+      padding: 35px;
+      border-radius: 4px;
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.5;
+    }
+
+    .handout-paper h1 {
+      color: #274c77;
+      font-size: 1.7rem;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .handout-paper h2 {
+      color: #274c77;
+      font-size: 1.15rem;
+      font-weight: bold;
+      margin-top: 22px;
+      margin-bottom: 10px;
+    }
+
+    .handout-paper .thought {
+      font-style: italic;
+      margin-bottom: 15px;
+    }
+
+    .handout-paper .scripture {
+      background: #edf2f7;
+      padding: 10px;
+      border-left: 4px solid #274c77;
+    }
+
+    .handout-paper .meta {
+      font-size: .9rem;
+      color: #444;
+      border-bottom: 1px solid #bbb;
+      padding-bottom: 10px;
+    }
+
+    .handout-paper li {
+      margin-bottom: 5px;
+    }
+
+    .handout-paper section {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .writing-lines {
+      margin: 12px 0 20px;
+    }
+
+    .writing-line {
+      height: 27px;
+      border-bottom: 1px solid #999;
+    }
+
+    .takeaway {
+      background: #edf2f7;
+      border: 1px solid #aab8c6;
+      padding: 15px;
+      font-weight: bold;
+      white-space: pre-wrap;
+    }
+
+    .editor-label {
+      font-weight: bold;
+      margin-top: 12px;
+    }
+
+    @media print {
+
+      @page {
+        size: letter;
+        margin: .65in;
+      }
+
+      body {
+        background: white !important;
+      }
+
+      nav,
+      .no-print,
+      #handoutEditor,
+      #builderIntro {
+        display: none !important;
+      }
+
+      main {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      #previewColumn {
+        width: 100% !important;
+        max-width: none !important;
+        flex: 0 0 100% !important;
+      }
+
+      .handout-paper {
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        color: black;
+      }
+
+      .handout-paper h1,
+      .handout-paper h2 {
+        color: #274c77 !important;
+      }
+
+      .handout-paper .scripture,
+      .handout-paper .takeaway {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+    }
+
+    @media (max-width: 767px) {
+      .handout-paper {
+        padding: 18px;
+      }
+    }
+  </style>
+
+</head>
+
+<body class="bg-dark text-light">
+
+  <main class="container pb-5 pt-4">
+
+    <div id="builderIntro">
+
+      <h1>Congregational Notes & Handout Builder</h1>
+
+      <p class="lead">
+        Create printable sermon notes that help the congregation
+        follow the lesson and study the Scriptures.
+      </p>
+
+      <div class="alert alert-info">
+        This first version uses the Guided Sermon Notes template.
+        Your original sermons remain unchanged.
+      </div>
+
+    </div>
+
+    <div class="no-print d-flex flex-wrap gap-2 mb-4">
+
+      <button
+        id="newHandout"
+        type="button"
+        class="btn btn-outline-light"
+      >
+        New Handout
+      </button>
+
+      <button
+        id="saveHandout"
+        type="button"
+        class="btn btn-success"
+      >
+        Save Handout Project
+      </button>
+
+      <button
+        id="loadHandout"
+        type="button"
+        class="btn btn-outline-light"
+      >
+        Open Saved Project
+      </button>
+
+      <button
+        id="printHandout"
+        type="button"
+        class="btn btn-info"
+      >
+        Print / Save as PDF
+      </button>
+
+      <input
+        id="handoutFile"
+        type="file"
+        accept=".json,application/json"
+        hidden
+      >
+
+    </div>
+
+    <p
+      id="message"
+      class="small no-print"
+      role="status"
+    ></p>
+
+    <div class="row g-4">
+
+      <!-- HANDOUT EDITOR -->
+
+      <div class="col-lg-5 no-print" id="handoutEditor">
+
+        <section class="card bg-secondary text-light p-3 mb-4">
+
+          <h2 class="h4">Handout Information</h2>
+
+          <label class="form-label editor-label" for="title">
+            Sermon Title
+          </label>
+
+          <input
+            id="title"
+            class="form-control"
+            placeholder="Enter sermon title"
+          >
+
+          <label class="form-label editor-label" for="thought">
+            Central Thought
+          </label>
+
+          <textarea
+            id="thought"
+            class="form-control"
+            rows="2"
+            placeholder="A brief statement introducing the lesson"
+          ></textarea>
+
+          <label class="form-label editor-label" for="scripture">
+            Scripture Reading
+          </label>
+
+          <input
+            id="scripture"
+            class="form-control"
+            placeholder="Example: Isaiah 62:1-4"
+          >
+
+          <label class="form-label editor-label" for="location">
+            Location Delivered
+          </label>
+
+          <input
+            id="location"
+            class="form-control"
+            placeholder="Example: Pioneer & Bell, Elk City, Oklahoma"
+          >
+
+          <label class="form-label editor-label" for="date">
+            Date Delivered
+          </label>
+
+          <input
+            id="date"
+            class="form-control"
+            type="date"
+          >
+
+          <label class="form-label editor-label" for="service">
+            Service Type
+          </label>
+
+          <select id="service" class="form-select">
+
+            <option>Sunday Morning</option>
+            <option>Sunday Evening</option>
+            <option>Wednesday Evening</option>
+            <option>Gospel Meeting</option>
+            <option>Bible Class</option>
+            <option>Other</option>
+
+          </select>
+
+          <label class="form-label editor-label" for="customService">
+            Custom Service Description (Optional)
+          </label>
+
+          <input
+            id="customService"
+            class="form-control"
+            placeholder="Used when Other is selected"
+          >
+
+        </section>
+
+        <!-- INTRODUCTION -->
+
+        <section class="card bg-secondary text-light p-3 mb-4">
+
+          <h2 class="h4">Introduction</h2>
+
+          <p class="small">
+            Enter one statement per line.
+          </p>
+
+          <textarea
+            id="introduction"
+            class="form-control"
+            rows="5"
+          ></textarea>
+
+        </section>
+
+        <!-- MAIN SERMON POINTS -->
+
+        <section class="mb-4">
+
+          <h2 class="h4">Main Sermon Points</h2>
+
+          <p class="small">
+            Main points use Roman numerals.
+            Enter subpoints on separate lines.
+          </p>
+
+          <div id="pointEditors"></div>
+
+          <button
+            id="addPoint"
+            type="button"
+            class="btn btn-success"
+          >
+            Add Main Point
+          </button>
+
+        </section>
+
+        <!-- CONCLUSION -->
+
+        <section class="card bg-secondary text-light p-3 mb-4">
+
+          <h2 class="h4">Conclusion</h2>
+
+          <p class="small">
+            Enter one concluding thought per line.
+          </p>
+
+          <textarea
+            id="conclusion"
+            class="form-control"
+            rows="5"
+          ></textarea>
+
+        </section>
+
+        <!-- ADDITIONAL STUDY -->
+
+        <section class="card bg-secondary text-light p-3 mb-4">
+
+          <h2 class="h4">Extra Verses for Study</h2>
+
+          <p class="small">
+            Enter one Scripture reference per line.
+          </p>
+
+          <textarea
+            id="extra"
+            class="form-control"
+            rows="5"
+          ></textarea>
+
+        </section>
+
+        <!-- TAKEAWAY -->
+
+        <section class="card bg-secondary text-light p-3 mb-4">
+
+          <h2 class="h4">Takeaway</h2>
+
+          <label class="form-label" for="takeaway">
+            Main Thought to Remember
+          </label>
+
+          <textarea
+            id="takeaway"
+            class="form-control"
+            rows="4"
+          ></textarea>
+
+        </section>
+
+        <!-- DISPLAY OPTIONS -->
+
+        <section class="card bg-secondary text-light p-3 mb-4">
+
+          <h2 class="h4">Handout Options</h2>
+
+          <div class="form-check mb-3">
+
+            <input
+              id="showNotes"
+              type="checkbox"
+              class="form-check-input"
+              checked
+            >
+
+            <label class="form-check-label" for="showNotes">
+              Include writing lines after sections
+            </label>
+
+          </div>
+
+          <label class="form-label" for="notesLines">
+            Writing Lines Per Section
+          </label>
+
+          <input
+            id="notesLines"
+            type="number"
+            class="form-control mb-3"
+            min="0"
+            max="8"
+            value="3"
+          >
+
+          <div class="form-check">
+
+            <input
+              id="showTakeaway"
+              type="checkbox"
+              class="form-check-input"
+              checked
+            >
+
+            <label class="form-check-label" for="showTakeaway">
+              Include takeaway section
+            </label>
+
+          </div>
+
+        </section>
+
+      </div>
+
+      <!-- LIVE PREVIEW -->
+
+      <div class="col-lg-7" id="previewColumn">
+
+        <div class="no-print mb-3">
+
+          <h2 class="h4">Live Handout Preview</h2>
+
+          <p class="small">
+            Changes appear automatically as you type.
+          </p>
+
+        </div>
+
+        <article
+          id="preview"
+          class="handout-paper shadow"
+          aria-label="Congregational handout preview"
+        ></article>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- HANDOUT BUILDER -->
+
+  <script src="congregational-handout-builder.js?v=1"></script>
+
+  <!-- SHARED NAVIGATION -->
+
+  <script src="ptg-navigation.js?v=3"></script>
+
+</body>
+</html>
