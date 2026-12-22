@@ -83,7 +83,8 @@ $('handoutEditor').prepend(importBox);
 $('outlineImport').addEventListener('click',()=>{
  const text=$('outlinePaste').value;if(!text.trim()){$('message').textContent='Paste an outline first.';return;}
  const raw=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const main=/^(?:([IVXLCDM]+)[.)]\s+)(.+)$/i,sub=/^([A-Z])[.)]\s+(.+)$/;
+ const main = /^(I|II|III|IV|V|VI|VII|VIII|IX|X)[.)]\s+(.+)$/;
+ const sub = /^([A-Z])[.)]\s+(.+)$/;
  const imported=[];let current=null,letter=null;let introduction=[],conclusion=[],mode='intro';
  for(const line of raw){const mm=line.match(main);if(mm){current={title:mm[2],subpoints:[],details:[]};imported.push(current);mode='point';letter=null;continue;}
   if(/^conclusion\s*:/i.test(line)){mode='conclusion';letter=null;continue;}
