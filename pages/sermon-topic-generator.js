@@ -87,7 +87,7 @@
       const payload={version:1,title:idea.title,category:idea.category,scriptures:idea.scriptures,angle:idea.angle};
       try {
         sessionStorage.setItem('ptg-studio-topic-handoff-v1',JSON.stringify(payload));
-        window.location.href='sermon-studio-online.html';
+        window.location.href='develop-suggested-sermon.html';
       } catch(error) { alert('Unable to transfer this topic: '+error.message); }
     };
     card.append(save,reject,download,develop);return card;
