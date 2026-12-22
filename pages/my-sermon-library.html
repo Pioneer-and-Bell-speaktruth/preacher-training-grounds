@@ -49,6 +49,27 @@
     .progress {
       height: 22px;
     }
+
+    .folder-heading {
+      cursor: pointer;
+      padding: 15px;
+      font-weight: bold;
+    }
+
+    .folder-heading:hover {
+      background-color: #375a7f;
+    }
+
+    .sermon-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    #informationEditor[hidden],
+    #viewerSection[hidden] {
+      display: none !important;
+    }
   </style>
 
 </head>
@@ -143,6 +164,7 @@
       </div>
 
       <button
+        type="button"
         id="importButton"
         class="btn btn-primary btn-lg">
         Import Selected Sermons
@@ -174,58 +196,60 @@
 
   </section>
 
-  <!-- LIBRARY BACKUP AND RESTORE -->
+  <!-- BACKUP AND RESTORE -->
 
-<section class="card bg-secondary text-light library-card">
+  <section class="card bg-secondary text-light library-card">
 
-  <div class="card-body">
+    <div class="card-body">
 
-    <h2 class="h4">Library Backup and Restore</h2>
+      <h2 class="h4">Library Backup and Restore</h2>
 
-    <p>
-      Protect your sermon collection by downloading
-      a backup containing your original Word and PDF
-      documents along with their library information.
-    </p>
+      <p>
+        Download a backup containing your original
+        Word and PDF documents, searchable text,
+        and sermon information.
+      </p>
 
-    <div class="d-flex flex-wrap gap-2">
+      <div class="d-flex flex-wrap gap-2">
 
-      <button
-        type="button"
-        id="backupLibrary"
-        class="btn btn-success">
-        Backup My Sermon Library
-      </button>
+        <button
+          type="button"
+          id="backupLibrary"
+          class="btn btn-success">
+          Backup My Sermon Library
+        </button>
 
-      <label class="btn btn-outline-light mb-0">
-        Restore Sermon Library
+        <label class="btn btn-outline-light mb-0">
+          Restore Sermon Library
 
-        <input
-          type="file"
-          id="restoreLibrary"
-          accept=".zip"
-          hidden>
-      </label>
+          <input
+            type="file"
+            id="restoreLibrary"
+            accept=".zip"
+            hidden>
+        </label>
+
+      </div>
+
+      <p
+        id="backupStatus"
+        class="small-note mt-3"
+        role="status">
+        No backup operation in progress.
+      </p>
+
+      <p class="small-note">
+        Backups are organized alphabetically.
+        Restoring a backup merges sermons into your
+        existing collection without automatically
+        deleting existing records.
+      </p>
 
     </div>
 
-    <p
-      id="backupStatus"
-      class="small-note mt-3"
-      role="status">
-      No backup operation in progress.
-    </p>
+  </section>
 
-    <p class="small-note">
-      Restore merges sermons into your existing library.
-      Existing records are not automatically deleted.
-    </p>
-
-  </div>
-
-</section>
-  
-  <!-- SEARCH SECTION -->
+  <!-- SEARCH AND ORGANIZATION -->
 
   <section class="card bg-secondary text-light library-card">
 
@@ -233,11 +257,35 @@
 
       <h2 class="h4">Search My Sermon Library</h2>
 
+      <div class="row g-3 mb-3">
+
+        <div class="col-md-6">
+
+          <label for="libraryView" class="form-label">
+            Organize Library By
+          </label>
+
+          <select id="libraryView" class="form-select">
+
+            <option value="alphabetical">
+              Alphabetical (A–Z)
+            </option>
+
+            <option value="categories">
+              Sermon Categories
+            </option>
+
+          </select>
+
+        </div>
+
+      </div>
+
       <input
         type="search"
         id="searchInput"
         class="form-control"
-        placeholder="Search by title, Scripture, or sermon content"
+        placeholder="Search by title, Scripture, author, theme, or content"
         aria-label="Search sermons"
       >
 
@@ -251,132 +299,132 @@
 
   <!-- SERMON INFORMATION EDITOR -->
 
-<section
-  class="card bg-secondary text-light library-card"
-  id="informationEditor"
-  hidden>
+  <section
+    class="card bg-secondary text-light library-card"
+    id="informationEditor"
+    hidden>
 
-  <div class="card-body">
+    <div class="card-body">
 
-    <h2 class="h4">Edit Sermon Information</h2>
+      <h2 class="h4">Edit Sermon Information</h2>
 
-    <p>
-      Update the information used to organize and
-      search your sermon library.
-    </p>
+      <p>
+        Update the information used to organize and
+        search your sermon library.
+      </p>
 
-    <form id="sermonInfoForm">
+      <form id="sermonInfoForm">
 
-      <input type="hidden" id="editingSermonId">
+        <input type="hidden" id="editingSermonId">
 
-      <div class="mb-3">
-        <label for="editTitle" class="form-label">
-          Sermon Title
-        </label>
+        <div class="mb-3">
+          <label for="editTitle" class="form-label">
+            Sermon Title
+          </label>
 
-        <input
-          id="editTitle"
-          class="form-control"
-          required>
-      </div>
+          <input
+            id="editTitle"
+            class="form-control"
+            required>
+        </div>
 
-      <div class="mb-3">
-        <label for="editAuthor" class="form-label">
-          Preacher / Author
-        </label>
+        <div class="mb-3">
+          <label for="editAuthor" class="form-label">
+            Preacher / Author
+          </label>
 
-        <input
-          id="editAuthor"
-          class="form-control">
-      </div>
+          <input
+            id="editAuthor"
+            class="form-control">
+        </div>
 
-      <div class="mb-3">
-        <label for="editScripture" class="form-label">
-          Primary Scripture
-        </label>
+        <div class="mb-3">
+          <label for="editScripture" class="form-label">
+            Primary Scripture
+          </label>
 
-        <input
-          id="editScripture"
-          class="form-control"
-          placeholder="Example: Romans 13:1">
-      </div>
+          <input
+            id="editScripture"
+            class="form-control"
+            placeholder="Example: Romans 13:1">
+        </div>
 
-      <div class="mb-3">
-        <label for="editTheme" class="form-label">
-          Sermon Theme
-        </label>
+        <div class="mb-3">
+          <label for="editTheme" class="form-label">
+            Sermon Theme
+          </label>
 
-        <textarea
-          id="editTheme"
-          class="form-control"
-          rows="3"></textarea>
-      </div>
+          <textarea
+            id="editTheme"
+            class="form-control"
+            rows="3"></textarea>
+        </div>
 
-      <div class="mb-3">
-        <label for="editDate" class="form-label">
-          Date Preached
-        </label>
+        <div class="mb-3">
+          <label for="editDate" class="form-label">
+            Date Preached
+          </label>
 
-        <input
-          id="editDate"
-          class="form-control"
-          placeholder="Example: December 20, 2026">
-      </div>
+          <input
+            id="editDate"
+            class="form-control"
+            placeholder="Example: December 20, 2026">
+        </div>
 
-      <div class="mb-3">
-        <label for="editCongregation" class="form-label">
-          Congregation / Location
-        </label>
+        <div class="mb-3">
+          <label for="editCongregation" class="form-label">
+            Congregation / Location
+          </label>
 
-        <input
-          id="editCongregation"
-          class="form-control">
-      </div>
+          <input
+            id="editCongregation"
+            class="form-control">
+        </div>
 
-      <div class="mb-3">
-        <label for="editSeries" class="form-label">
-          Sermon Series
-        </label>
+        <div class="mb-3">
+          <label for="editSeries" class="form-label">
+            Sermon Series
+          </label>
 
-        <input
-          id="editSeries"
-          class="form-control">
-      </div>
+          <input
+            id="editSeries"
+            class="form-control">
+        </div>
 
-      <div class="mb-3">
-        <label for="editKeywords" class="form-label">
-          Keywords
-        </label>
+        <div class="mb-3">
+          <label for="editKeywords" class="form-label">
+            Keywords
+          </label>
 
-        <input
-          id="editKeywords"
-          class="form-control"
-          placeholder="Separate keywords with commas">
-      </div>
+          <input
+            id="editKeywords"
+            class="form-control"
+            placeholder="Separate keywords with commas">
+        </div>
 
-      <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
 
-        <button
-          type="submit"
-          class="btn btn-primary">
-          Save Sermon Information
-        </button>
+          <button
+            type="submit"
+            class="btn btn-primary">
+            Save Sermon Information
+          </button>
 
-        <button
-          type="button"
-          id="cancelInformationEdit"
-          class="btn btn-outline-light">
-          Cancel
-        </button>
+          <button
+            type="button"
+            id="cancelInformationEdit"
+            class="btn btn-outline-light">
+            Cancel
+          </button>
 
-      </div>
+        </div>
 
-    </form>
+      </form>
 
-  </div>
+    </div>
 
-</section>
-  
+  </section>
+
   <!-- SERMON VIEWER -->
 
   <section
@@ -408,7 +456,9 @@
 
 'use strict';
 
+// ========================================
 // DATABASE CONFIGURATION
+// ========================================
 
 const DB_NAME = 'PreacherTrainingGroundsLibrary';
 const STORE_NAME = 'sermons';
@@ -418,7 +468,9 @@ let database = null;
 const $ = id => document.getElementById(id);
 
 
-// OPEN DATABASE
+// ========================================
+// DATABASE OPERATIONS
+// ========================================
 
 function openDatabase() {
 
@@ -441,20 +493,23 @@ function openDatabase() {
     };
 
     request.onsuccess = () => {
+
       database = request.result;
+
       resolve(database);
+
     };
 
     request.onerror = () => {
+
       reject(request.error);
+
     };
 
   });
 
 }
 
-
-// DATABASE OPERATIONS
 
 function databaseRequest(request) {
 
@@ -508,7 +563,9 @@ async function deleteSermon(id) {
 }
 
 
-// WORD DOCUMENT TEXT EXTRACTION
+// ========================================
+// DOCUMENT TEXT EXTRACTION
+// ========================================
 
 async function extractDOCX(file) {
 
@@ -571,8 +628,6 @@ async function extractDOCX(file) {
 }
 
 
-// PDF TEXT EXTRACTION
-
 async function extractPDF(file) {
 
   if (!window.pdfjsLib) {
@@ -592,9 +647,11 @@ async function extractPDF(file) {
 
   const pages = [];
 
-  for (let pageNumber = 1;
-       pageNumber <= pdf.numPages;
-       pageNumber++) {
+  for (
+    let pageNumber = 1;
+    pageNumber <= pdf.numPages;
+    pageNumber++
+  ) {
 
     const page = await pdf.getPage(pageNumber);
 
@@ -612,7 +669,10 @@ async function extractPDF(file) {
 
 }
 
-  // DUPLICATE DETECTION
+
+// ========================================
+// DUPLICATE DETECTION
+// ========================================
 
 async function getFileHash(file) {
 
@@ -623,11 +683,7 @@ async function getFileHash(file) {
     buffer
   );
 
-  const hashArray = Array.from(
-    new Uint8Array(hashBuffer)
-  );
-
-  return hashArray
+  return Array.from(new Uint8Array(hashBuffer))
     .map(byte => byte.toString(16).padStart(2, '0'))
     .join('');
 
@@ -644,7 +700,6 @@ async function isDuplicate(file) {
 
     let existingHash = sermon.fileHash;
 
-    // Support sermons imported before duplicate detection.
     if (!existingHash && sermon.originalFile) {
 
       existingHash = await getFileHash(
@@ -654,9 +709,7 @@ async function isDuplicate(file) {
     }
 
     if (existingHash === hash) {
-
       return true;
-
     }
 
   }
@@ -665,14 +718,17 @@ async function isDuplicate(file) {
 
 }
 
-// CREATE SERMON RECORD
+
+// ========================================
+// IMPORT SERMON
+// ========================================
 
 async function processSermon(file) {
-if (await isDuplicate(file)) {
 
-  return 'duplicate';
+  if (await isDuplicate(file)) {
+    return 'duplicate';
+  }
 
-}
   const extension = file.name
     .split('.')
     .pop()
@@ -714,7 +770,17 @@ if (await isDuplicate(file)) {
     originalFile: file,
 
     fileHash: await getFileHash(file),
-    
+
+    author: '',
+    scripture: '',
+    theme: '',
+    datePreached: '',
+    congregation: '',
+    series: '',
+    keywords: '',
+
+    categories: [],
+
     dateAdded: new Date().toISOString()
 
   };
@@ -726,7 +792,9 @@ if (await isDuplicate(file)) {
 }
 
 
+// ========================================
 // BATCH IMPORT
+// ========================================
 
 $('importButton').addEventListener('click', async () => {
 
@@ -841,7 +909,81 @@ $('importButton').addEventListener('click', async () => {
 });
 
 
+// ========================================
+// LIBRARY ORGANIZATION
+// ========================================
+
+function getAlphabeticalFolder(title) {
+
+  const first = (title || '')
+    .trim()
+    .charAt(0)
+    .toUpperCase();
+
+  if (/^[A-Z]$/.test(first)) {
+    return first;
+  }
+
+  return '#';
+
+}
+
+
+function groupSermonsAlphabetically(sermons) {
+
+  const groups = {};
+
+  for (const sermon of sermons) {
+
+    const letter = getAlphabeticalFolder(
+      sermon.title
+    );
+
+    if (!groups[letter]) {
+      groups[letter] = [];
+    }
+
+    groups[letter].push(sermon);
+
+  }
+
+  return groups;
+
+}
+
+
+function groupSermonsByCategory(sermons) {
+
+  const groups = {};
+
+  for (const sermon of sermons) {
+
+    const categories =
+      Array.isArray(sermon.categories) &&
+      sermon.categories.length
+        ? sermon.categories
+        : ['Uncategorized'];
+
+    for (const category of categories) {
+
+      if (!groups[category]) {
+        groups[category] = [];
+      }
+
+      groups[category].push(sermon);
+
+    }
+
+  }
+
+  return groups;
+
+}
+
+
+// ========================================
 // DISPLAY SERMONS
+// ========================================
 
 async function displaySermons() {
 
@@ -855,18 +997,23 @@ async function displaySermons() {
   const filtered = sermons.filter(sermon => {
 
     const searchable = [
-  sermon.title,
-  sermon.filename,
-  sermon.text,
-  sermon.author,
-  sermon.scripture,
-  sermon.theme,
-  sermon.datePreached,
-  sermon.congregation,
-  sermon.series,
-  sermon.keywords
-].filter(Boolean).join(' ').toLowerCase();
-
+      sermon.title,
+      sermon.filename,
+      sermon.text,
+      sermon.author,
+      sermon.scripture,
+      sermon.theme,
+      sermon.datePreached,
+      sermon.congregation,
+      sermon.series,
+      sermon.keywords,
+      ...(Array.isArray(sermon.categories)
+        ? sermon.categories
+        : [])
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
 
     return searchable.includes(search);
 
@@ -894,121 +1041,183 @@ async function displaySermons() {
 
   }
 
-  for (const sermon of filtered) {
+  const view = $('libraryView').value;
 
-    const card = document.createElement('div');
+  const groups = view === 'categories'
+    ? groupSermonsByCategory(filtered)
+    : groupSermonsAlphabetically(filtered);
 
-    card.className = 'sermon-item';
+  const groupNames = Object.keys(groups).sort(
+    (a, b) => a.localeCompare(b)
+  );
 
-    const title = document.createElement('h3');
+  for (const groupName of groupNames) {
 
-    title.className = 'h5';
+    const folder = document.createElement('details');
 
-    title.textContent = sermon.title;
+    folder.className =
+      'card bg-dark text-light mb-3';
 
-    const info = document.createElement('p');
+    // Open matching folders automatically during searches.
+    if (search) {
+      folder.open = true;
+    }
 
-    info.className = 'small-note';
+    const folderHeading = document.createElement('summary');
 
-    info.textContent =
-      `${sermon.type.toUpperCase()} | ${sermon.filename}`;
+    folderHeading.className =
+      'card-header bg-primary h5 folder-heading';
 
-    const readButton = document.createElement('button');
+    folderHeading.textContent =
+      `📁 ${groupName} (${groups[groupName].length})`;
 
-    readButton.className = 'btn btn-primary btn-sm';
+    folder.appendChild(folderHeading);
 
-    readButton.textContent = 'Read Sermon';
+    const folderContents = document.createElement('div');
 
-    readButton.onclick = () => {
+    folderContents.className = 'card-body';
 
-      $('viewerSection').hidden = false;
+    for (const sermon of groups[groupName]) {
 
-      $('viewerTitle').textContent = sermon.title;
+      const card = document.createElement('div');
 
-      $('sermonViewer').textContent =
-        sermon.text ||
-        'No searchable text was extracted from this document.';
+      card.className = 'sermon-item';
 
-      $('viewerSection').scrollIntoView({
-        behavior: 'smooth'
-      });
+      const title = document.createElement('h3');
 
-    };
+      title.className = 'h5';
 
-    const downloadButton = document.createElement('button');
+      title.textContent = sermon.title;
 
-    downloadButton.className = 'btn btn-outline-light btn-sm';
+      const info = document.createElement('p');
 
-    downloadButton.textContent = 'Download Original';
+      info.className = 'small-note';
 
-    downloadButton.onclick = () => {
+      info.textContent =
+        `${sermon.type.toUpperCase()} | ${sermon.filename}`;
 
-      const url = URL.createObjectURL(
-        sermon.originalFile
+      const actions = document.createElement('div');
+
+      actions.className = 'sermon-actions';
+
+      // READ
+
+      const readButton = document.createElement('button');
+
+      readButton.className = 'btn btn-primary btn-sm';
+
+      readButton.textContent = 'Read Sermon';
+
+      readButton.onclick = () => {
+
+        $('viewerSection').hidden = false;
+
+        $('viewerTitle').textContent = sermon.title;
+
+        $('sermonViewer').textContent =
+          sermon.text ||
+          'No searchable text was extracted from this document.';
+
+        $('viewerSection').scrollIntoView({
+          behavior: 'smooth'
+        });
+
+      };
+
+      // EDIT INFORMATION
+
+      const editButton = document.createElement('button');
+
+      editButton.className = 'btn btn-info btn-sm';
+
+      editButton.textContent = 'Edit Information';
+
+      editButton.onclick = () => {
+        editSermonInformation(sermon.id);
+      };
+
+      // DOWNLOAD ORIGINAL
+
+      const downloadButton = document.createElement('button');
+
+      downloadButton.className =
+        'btn btn-outline-light btn-sm';
+
+      downloadButton.textContent = 'Download Original';
+
+      downloadButton.onclick = () => {
+
+        const url = URL.createObjectURL(
+          sermon.originalFile
+        );
+
+        const link = document.createElement('a');
+
+        link.href = url;
+        link.download = sermon.filename;
+
+        document.body.appendChild(link);
+
+        link.click();
+        link.remove();
+
+        setTimeout(() => {
+          URL.revokeObjectURL(url);
+        }, 5000);
+
+      };
+
+      // DELETE
+
+      const deleteButton = document.createElement('button');
+
+      deleteButton.className = 'btn btn-danger btn-sm';
+
+      deleteButton.textContent = 'Delete';
+
+      deleteButton.onclick = async () => {
+
+        if (!confirm(
+          'Remove this sermon from your personal library?'
+        )) {
+          return;
+        }
+
+        await deleteSermon(sermon.id);
+
+        await displaySermons();
+
+      };
+
+      actions.append(
+        readButton,
+        editButton,
+        downloadButton,
+        deleteButton
       );
 
-      const link = document.createElement('a');
+      card.append(
+        title,
+        info,
+        actions
+      );
 
-      link.href = url;
+      folderContents.appendChild(card);
 
-      link.download = sermon.filename;
+    }
 
-      document.body.appendChild(link);
+    folder.appendChild(folderContents);
 
-      link.click();
-
-      link.remove();
-
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-    };
-
-    const editButton = document.createElement('button');
-
-editButton.className = 'btn btn-info btn-sm';
-
-editButton.textContent = 'Edit Information';
-
-editButton.onclick = () => {
-  editSermonInformation(sermon.id);
-};
-    
-    const deleteButton = document.createElement('button');
-
-    deleteButton.className = 'btn btn-danger btn-sm';
-
-    deleteButton.textContent = 'Delete';
-
-    deleteButton.onclick = async () => {
-
-      if (!confirm(
-        'Remove this sermon from your personal library?'
-      )) {
-        return;
-      }
-
-      await deleteSermon(sermon.id);
-
-      await displaySermons();
-
-    };
-
-    card.append(
-      title,
-      info,
-      readButton,
-      editButton,
-      downloadButton,
-      deleteButton
-    );
-
-    list.appendChild(card);
+    list.appendChild(folder);
 
   }
 
 }
 
+
+// ========================================
 // SERMON INFORMATION EDITING
+// ========================================
 
 async function editSermonInformation(id) {
 
@@ -1066,13 +1275,9 @@ $('sermonInfoForm').addEventListener(
     }
 
     sermon.title = title;
-
     sermon.author = $('editAuthor').value.trim();
-
     sermon.scripture = $('editScripture').value.trim();
-
     sermon.theme = $('editTheme').value.trim();
-
     sermon.datePreached = $('editDate').value.trim();
 
     sermon.congregation =
@@ -1102,16 +1307,25 @@ $('cancelInformationEdit').addEventListener(
 
   }
 );
-  
-// SEARCH
+
+
+// ========================================
+// SEARCH AND VIEW
+// ========================================
 
 $('searchInput').addEventListener(
   'input',
   displaySermons
 );
 
+$('libraryView').addEventListener(
+  'change',
+  displaySermons
+);
+
+
 // ========================================
-// PHASE 3: LIBRARY BACKUP AND RESTORE
+// BACKUP AND RESTORE
 // ========================================
 
 const BACKUP_FORMAT = 'ptg-sermon-library-v1';
@@ -1123,7 +1337,15 @@ function setBackupStatus(message) {
 }
 
 
-// DOWNLOAD BACKUP FILE
+function getSafeFilename(name) {
+
+  return String(name || 'sermon')
+    .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
+    .replace(/^\.+$/, '_')
+    .trim() || 'sermon';
+
+}
+
 
 function downloadBackup(blob, filename) {
 
@@ -1146,7 +1368,9 @@ function downloadBackup(blob, filename) {
 }
 
 
-// CREATE LIBRARY BACKUP
+// ========================================
+// CREATE BACKUP
+// ========================================
 
 $('backupLibrary').addEventListener('click', async () => {
 
@@ -1198,29 +1422,25 @@ $('backupLibrary').addEventListener('click', async () => {
         );
       }
 
-      // Preserve the original sermon filename.
+      const originalName =
+        sermon.filename ||
+        sermon.originalFile.name ||
+        `${sermon.title}.${sermon.type}`;
 
-const originalName =
-  sermon.filename ||
-  sermon.originalFile.name ||
-  `${sermon.title}.${sermon.type}`;
+      const safeName = getSafeFilename(originalName);
 
-// Remove characters that cannot be used safely in filenames.
-const safeName = originalName
-  .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
-  .replace(/^\.+$/, '_')
-  .trim();
+      const letter = getAlphabeticalFolder(
+        sermon.title
+      );
 
-// Preserve the filename while keeping duplicate names separate.
-const filePath = `documents/${sermon.id}/${safeName}`;
+      const filePath =
+        `documents/${letter}/${sermon.id}/${safeName}`;
 
       zip.file(
         filePath,
         sermon.originalFile
       );
 
-      // Preserve all searchable metadata.
-      // Store the original document separately.
       const {
         originalFile,
         ...metadata
@@ -1294,7 +1514,9 @@ const filePath = `documents/${sermon.id}/${safeName}`;
 });
 
 
-// RESTORE LIBRARY BACKUP
+// ========================================
+// RESTORE BACKUP
+// ========================================
 
 $('restoreLibrary').addEventListener(
   'change',
@@ -1364,8 +1586,11 @@ $('restoreLibrary').addEventListener(
       );
 
       if (!confirmed) {
+
         setBackupStatus('Restore canceled.');
+
         return;
+
       }
 
       const existing = await getAllSermons();
@@ -1416,34 +1641,45 @@ $('restoreLibrary').addEventListener(
 
           }
 
-          // Accept the new filename-preserving backup structure.
-// Also support backups created before this update.
+          const originalName =
+            record.filename ||
+            `${record.title}.${record.type}`;
 
-const originalName =
-  record.filename ||
-  `${record.title}.${record.type}`;
+          const safeName = getSafeFilename(originalName);
 
-const safeName = originalName
-  .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
-  .replace(/^\.+$/, '_')
-  .trim();
+          const letter = getAlphabeticalFolder(
+            record.title
+          );
 
-const newPath =
-  `documents/${record.id}/${safeName}`;
+          // Current alphabetical backup structure.
+          const alphabeticalPath =
+            `documents/${letter}/${record.id}/${safeName}`;
 
-const legacyPath =
-  `documents/${record.id}.${record.type}`;
+          // Previous filename-preserving structure.
+          const previousPath =
+            `documents/${record.id}/${safeName}`;
 
-if (
-  record.backupPath !== newPath &&
-  record.backupPath !== legacyPath
-) {
-  throw new Error('Invalid document path.');
-}
+          // Original ID-based structure.
+          const legacyPath =
+            `documents/${record.id}.${record.type}`;
 
-const expectedPath = record.backupPath;
+          const acceptedPaths = [
+            alphabeticalPath,
+            previousPath,
+            legacyPath
+          ];
 
-          const archivedFile = zip.file(expectedPath);
+          if (!acceptedPaths.includes(record.backupPath)) {
+
+            throw new Error(
+              'Unrecognized sermon document path.'
+            );
+
+          }
+
+          const archivedFile = zip.file(
+            record.backupPath
+          );
 
           if (!archivedFile) {
             throw new Error('Original document missing.');
@@ -1459,8 +1695,7 @@ const expectedPath = record.backupPath;
 
           const originalFile = new File(
             [fileData],
-            record.filename ||
-              `${record.title}.${record.type}`,
+            originalName,
             {
               type: record.type === 'pdf'
                 ? 'application/pdf'
@@ -1477,7 +1712,11 @@ const expectedPath = record.backupPath;
 
             ...metadata,
 
-            originalFile
+            originalFile,
+
+            categories: Array.isArray(metadata.categories)
+              ? metadata.categories
+              : []
 
           };
 
@@ -1544,8 +1783,11 @@ const expectedPath = record.backupPath;
 
   }
 );
-  
-// INITIALIZE
+
+
+// ========================================
+// INITIALIZE APPLICATION
+// ========================================
 
 openDatabase()
   .then(displaySermons)
