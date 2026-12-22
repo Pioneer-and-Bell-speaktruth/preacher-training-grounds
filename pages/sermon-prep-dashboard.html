@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+
+  <title>
+    Sermon Preparation Dashboard | Preacher Training Grounds
+  </title>
+
+  <link
+    rel="stylesheet"
+    href="/preacher-training-grounds/assets/dist/css/bootstrap(darkly).min.css"
+  >
+
+  <style>
+    .prep-card {
+      border-left: 5px solid #375a7f;
+    }
+
+    .prep-card.needs {
+      border-left-color: #e7a844;
+    }
+
+    .prep-card.ready {
+      border-left-color: #28a745;
+    }
+
+    .prep-meta {
+      color: #d7dce0;
+    }
+
+    .prep-status {
+      font-weight: 700;
+    }
+  </style>
+
+</head>
+
+<body class="bg-dark text-light">
+
+  <main class="container pb-5 pt-4">
+
+    <h1>Sermon Preparation Dashboard</h1>
+
+    <p class="lead">
+      See your upcoming preaching responsibilities
+      and preparation progress.
+    </p>
+
+    <!-- PREACHER SELECTION -->
+
+    <section class="card bg-secondary text-light p-3 mb-4">
+
+      <h2 class="h5">Select Preacher</h2>
+
+      <div class="d-flex gap-2 flex-wrap align-items-center">
+
+        <select
+          id="prepPreacher"
+          class="form-select"
+          style="max-width:280px"
+        >
+
+          <option value="">Choose a preacher</option>
+          <option>Chris Thompson</option>
+          <option>Earl Reed</option>
+          <option>Joseph King</option>
+          <option>Luke Lewis</option>
+          <option>Patrick King</option>
+
+        </select>
+
+        <button
+          id="prepRefresh"
+          type="button"
+          class="btn btn-info"
+        >
+          Refresh Assignments
+        </button>
+
+        <a
+          class="btn btn-outline-light"
+          href="preaching-calendar.html"
+        >
+          Open Preaching Calendar
+        </a>
+
+      </div>
+
+      <p
+        class="small mt-2 mb-0"
+        id="prepMessage"
+        role="status"
+      >
+        Choose a preacher to load assignments.
+      </p>
+
+    </section>
+
+    <!-- DASHBOARD SUMMARY -->
+
+    <div class="row g-3 mb-4">
+
+      <div class="col-md-4">
+
+        <div class="card bg-secondary p-3">
+
+          <div class="h6">Upcoming Assignments</div>
+
+          <strong
+            id="prepTotal"
+            class="display-6"
+          >
+            0
+          </strong>
+
+        </div>
+
+      </div>
+
+      <div class="col-md-4">
+
+        <div class="card bg-secondary p-3">
+
+          <div class="h6">With Sermon Plans</div>
+
+          <strong
+            id="prepPlanned"
+            class="display-6"
+          >
+            0
+          </strong>
+
+        </div>
+
+      </div>
+
+      <div class="col-md-4">
+
+        <div class="card bg-secondary p-3">
+
+          <div class="h6">Still Need Plans</div>
+
+          <strong
+            id="prepMissing"
+            class="display-6"
+          >
+            0
+          </strong>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- UPCOMING RESPONSIBILITIES -->
+
+    <section>
+
+      <h2 class="h4">
+        Upcoming Responsibilities
+      </h2>
+
+      <p class="small">
+        Displays the current and next two calendar months.
+        Official assignments come from Django.
+        Preparation plans are saved in this browser.
+      </p>
+
+      <div id="prepList"></div>
+
+    </section>
+
+  </main>
+
+  <!-- SERMON PREPARATION DASHBOARD -->
+
+  <script src="sermon-prep-dashboard.js?v=1"></script>
+
+  <!-- SHARED NAVIGATION -->
+
+  <script src="ptg-navigation.js?v=2"></script>
+
+</body>
+</html>
