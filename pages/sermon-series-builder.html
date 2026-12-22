@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+
+  <title>
+    Sermon Series Builder | Preacher Training Grounds
+  </title>
+
+  <link
+    rel="stylesheet"
+    href="/preacher-training-grounds/assets/dist/css/bootstrap(darkly).min.css"
+  >
+
+  <style>
+    body {
+      min-height: 100vh;
+    }
+
+    .card {
+      border: 1px solid #64707c;
+    }
+
+    .small-note {
+      color: #cbd2d9;
+    }
+  </style>
+
+</head>
+
+<body class="bg-dark text-light">
+
+  <!-- NAVIGATION -->
+
+  <nav class="navbar navbar-dark bg-primary mb-4">
+
+    <div class="container d-flex flex-wrap gap-2">
+
+      <a
+        class="navbar-brand"
+        href="sermon-development-studio.html"
+      >
+        Preacher Training Grounds
+      </a>
+
+      <a
+        class="btn btn-outline-light"
+        href="sermon-studio-online.html"
+      >
+        Main Studio Editor
+      </a>
+
+      <a
+        class="btn btn-outline-light"
+        href="my-sermon-drafts.html"
+      >
+        My Sermon Drafts
+      </a>
+
+      <a
+        class="btn btn-outline-light"
+        href="my-sermon-library.html"
+      >
+        My Sermon Library
+      </a>
+
+    </div>
+
+  </nav>
+
+  <!-- MAIN CONTENT -->
+
+  <main class="container pb-5">
+
+    <h1>Sermon Series Builder</h1>
+
+    <p class="lead">
+      Create, organize, and track a series of Bible lessons.
+    </p>
+
+    <div class="alert alert-info">
+      Series plans are stored in this browser.
+      Keep a separate written copy of important plans
+      until series backup is added.
+    </div>
+
+    <div class="row g-3">
+
+      <!-- SAVED SERIES -->
+
+      <div class="col-lg-4">
+
+        <section class="card bg-secondary text-light p-3">
+
+          <h2 class="h4">My Sermon Series</h2>
+
+          <button
+            id="createSeries"
+            type="button"
+            class="btn btn-primary mb-3"
+          >
+            Create New Series
+          </button>
+
+          <div id="seriesList"></div>
+
+        </section>
+
+      </div>
+
+      <!-- SERIES EDITOR -->
+
+      <div class="col-lg-8">
+
+        <section
+          class="card bg-secondary text-light p-3"
+          id="seriesEditor"
+        ></section>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- SERIES BUILDER MODULE -->
+
+  <script src="sermon-series-builder.js?v=1"></script>
+
+</body>
+</html>
