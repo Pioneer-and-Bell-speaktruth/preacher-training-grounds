@@ -1198,10 +1198,21 @@ $('backupLibrary').addEventListener('click', async () => {
         );
       }
 
-      const extension = sermon.type;
+      // Preserve the original sermon filename.
 
-      const filePath =
-        `documents/${sermon.id}.${extension}`;
+const originalName =
+  sermon.filename ||
+  sermon.originalFile.name ||
+  `${sermon.title}.${sermon.type}`;
+
+// Remove characters that cannot be used safely in filenames.
+const safeName = originalName
+  .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
+  .replace(/^\.+$/, '_')
+  .trim();
+
+// Preserve the filename while keeping duplicate names separate.
+const filePath = `documents/${sermon.id}/${safeName}`;
 
       zip.file(
         filePath,
@@ -1405,12 +1416,32 @@ $('restoreLibrary').addEventListener(
 
           }
 
-          const expectedPath =
-            `documents/${record.id}.${record.type}`;
+          // Accept the new filename-preserving backup structure.
+// Also support backups created before this update.
 
-          if (record.backupPath !== expectedPath) {
-            throw new Error('Invalid document path.');
-          }
+const originalName =
+  record.filename ||
+  `${record.title}.${record.type}`;
+
+const safeName = originalName
+  .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
+  .replace(/^\.+$/, '_')
+  .trim();
+
+const newPath =
+  `documents/${record.id}/${safeName}`;
+
+const legacyPath =
+  `documents/${record.id}.${record.type}`;
+
+if (
+  record.backupPath !== newPath &&
+  record.backupPath !== legacyPath
+) {
+  throw new Error('Invalid document path.');
+}
+
+const expectedPath = record.backupPath;
 
           const archivedFile = zip.file(expectedPath);
 
