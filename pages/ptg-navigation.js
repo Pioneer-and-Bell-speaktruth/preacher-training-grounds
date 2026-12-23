@@ -5,12 +5,13 @@
   const BASE = '/preacher-training-grounds/';
   const groups = [
     ['Bible Study', [['Scripture Encouragement','scripture-encouragement.html'],['Daily Bible Study','daily-bible-study.html']]],
-    ['Sermon Development', [['Sermon Types','sermon-types.html'],['Sermon Builder','sermon-builder.html'],['Main Studio Editor','sermon-studio-online.html'],['Develop Suggested Sermon','develop-suggested-sermon.html']]],
-    ['My Sermons', [['My Sermon Library','my-sermon-library.html'],['My Sermon Drafts','my-sermon-drafts.html']]],
-    ['Sermon Series', [['Series Planner','series-planner.html'],['Sermon Series Builder','sermon-series-builder.html']]],
-    ['Preaching Schedule & Preparation', [['Preaching Calendar','preaching-calendar.html'],['Sermon Preparation Dashboard','sermon-prep-dashboard.html']]],
-    ['Training & Resources', [['Training Modules','training-modules.html'],['Wisdom Library','wisdom-library.html']]]
-  ];
+    ['Sermon Development', [
+      ['Sermon Types', 'sermon-types.html'],
+      ['Sermon Builder', 'sermon-builder.html'],
+      ['Main Studio Editor', 'sermon-studio-online.html'],
+      ['Congregational Handout Builder', 'congregational-handout-builder.html'],
+      ['Develop Suggested Sermon', 'develop-suggested-sermon.html']
+    ]],
   const make = (tag,cls,text) => {
     const el = document.createElement(tag);
     if (cls) el.className=cls;
