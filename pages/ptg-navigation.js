@@ -34,6 +34,7 @@ const groups = [
 
   ['Training & Resources', [
     ['Training Modules', 'training-modules.html'],
+    ['Sermon Outline Training', 'sermon-outline-lesson.html'],
     ['Wisdom Library', 'wisdom-library.html']
   ]]
 ];
